@@ -7,7 +7,7 @@ import {
   collection, doc, getDoc, getDocs, setDoc, query, where, limit, writeBatch, serverTimestamp,
 } from './firebase-init.js';
 import {
-  noEnmarcar, h, vaciar, estrellas, limpiar, soles, celular, correoValido, aFecha, fechaCorta,
+  noEnmarcar, h, vaciar, estrellas, limpiar, soles, celular, correoValido, limpiarCorreo, aFecha, fechaCorta,
   primerNombre, nombrePublico, partesTalla, ESTADOS, avisar, mensajeError, cerrarAlClicFuera,
   alDeslizar, fotoTamano, imagenSegura,
 } from './util.js';
@@ -420,7 +420,8 @@ async function conBotonOcupado(form, textoOcupado, tarea) {
 async function ingresar(e) {
   e.preventDefault();
   const error = $('in-error');
-  const correo = $('in-correo').value.trim();
+  const correo = limpiarCorreo($('in-correo').value);
+  $('in-correo').value = correo;
   const clave = $('in-clave').value;
   if (!correoValido(correo) || !clave) {
     mostrarError(error, 'Escribe tu correo y tu contraseña.');
@@ -449,7 +450,8 @@ async function crearCuenta(e) {
   const error = $('cr-error');
   const nombre = limpiar($('cr-nombre').value, 80);
   const telefono = celular($('cr-celular').value);
-  const correo = $('cr-correo').value.trim();
+  const correo = limpiarCorreo($('cr-correo').value);
+  $('cr-correo').value = correo;
   const clave = $('cr-clave').value;
 
   if (nombre.length < 2) return mostrarError(error, 'Escribe tu nombre y apellido.');
@@ -489,7 +491,8 @@ async function recuperar(e) {
   e.preventDefault();
   const error = $('re-error');
   const ok = $('re-ok');
-  const correo = $('re-correo').value.trim();
+  const correo = limpiarCorreo($('re-correo').value);
+  $('re-correo').value = correo;
   ok.hidden = true;
   if (!correoValido(correo)) return mostrarError(error, 'Escribe el correo de tu cuenta.');
   mostrarError(error, '');
@@ -1033,7 +1036,7 @@ function conectar() {
   $('tab-ingresar').addEventListener('click', () => verPanelCuenta('ingresar'));
   $('tab-crear').addEventListener('click', () => verPanelCuenta('crear'));
   $('btn-olvide').addEventListener('click', () => {
-    $('re-correo').value = $('in-correo').value.trim();
+    $('re-correo').value = limpiarCorreo($('in-correo').value);
     verPanelCuenta('recuperar');
   });
   $('btn-volver-ingresar').addEventListener('click', () => verPanelCuenta('ingresar'));

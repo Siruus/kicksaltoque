@@ -10,7 +10,7 @@ import {
   writeBatch, serverTimestamp,
 } from './firebase-init.js';
 import {
-  noEnmarcar, h, vaciar, icono, estrellas, limpiar, limpiarParrafos, soles, correoValido, aFecha,
+  noEnmarcar, h, vaciar, icono, estrellas, limpiar, limpiarParrafos, soles, correoValido, limpiarCorreo, aFecha,
   fechaHora, fechaCorta, ESTADOS, avisar, mensajeError, copiarTexto, confirmar, fotoTamano,
   imagenSegura, enlaceSeguro, primerNombre,
 } from './util.js';
@@ -105,7 +105,8 @@ async function ingresar(e) {
   e.preventDefault();
   const error = $('ad-error');
   $('ad-ok').hidden = true;
-  const correo = $('ad-correo').value.trim();
+  const correo = limpiarCorreo($('ad-correo').value);
+  $('ad-correo').value = correo;
   const clave = $('ad-clave').value;
   if (!correoValido(correo) || !clave) return mostrarError(error, 'Escribe tu correo y tu contraseña.');
   mostrarError(error, '');
@@ -125,8 +126,10 @@ async function olvideClave() {
   const error = $('ad-error');
   const ok = $('ad-ok');
   ok.hidden = true;
-  const correo = $('ad-correo').value.trim();
-  if (!correoValido(correo)) return mostrarError(error, 'Escribe arriba tu correo y vuelve a pulsar "Olvidé mi contraseña".');
+  const correo = limpiarCorreo($('ad-correo').value);
+  $('ad-correo').value = correo;
+  if (!correo) return mostrarError(error, 'Escribe arriba tu correo y vuelve a pulsar "Olvidé mi contraseña".');
+  if (!correoValido(correo)) return mostrarError(error, 'Revisa tu correo: parece que no está bien escrito.');
   mostrarError(error, '');
   try {
     await sendPasswordResetEmail(auth, correo);

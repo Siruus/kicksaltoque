@@ -182,6 +182,12 @@ export function correoValido(valor) {
   return v.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 }
 
+// Quita los espacios que a veces mete el teclado del celular (por ejemplo
+// "nombre @hotmail.com") y pasa el correo a minúsculas.
+export function limpiarCorreo(valor) {
+  return String(valor ?? '').replace(/\s+/g, '').toLowerCase();
+}
+
 // Convierte Timestamp de Firestore, Date, número o texto ISO a Date (o null).
 export function aFecha(valor) {
   if (!valor) return null;
