@@ -31,6 +31,7 @@ const est = {
   dejarDeEscuchar: null,
   productos: [],
   privados: new Map(),
+  disponibilidad: null,
   productosListos: false,
   cargandoProductos: false,
   opiniones: [],
@@ -437,7 +438,12 @@ async function cargarProductos() {
   vaciar(caja, h('p', { class: 'panel-vacio', text: 'Cargando productos…' }));
   est.cargandoProductos = true;
   try {
-    const [snapProd, snapPriv] = await Promise.all([getDocs(collection(db, 'productos')), getDocs(collection(db, 'productosPrivado'))]);
+    const [snapProd, snapPriv, disp] = await Promise.all([
+      getDocs(collection(db, 'productos')),
+      getDocs(collection(db, 'productosPrivado')),
+      fetch(`disponibilidad.json?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    est.disponibilidad = disp && typeof disp === 'object' && disp.productos ? disp : null;
     const lista = [];
     snapProd.forEach((d) => lista.push({ id: d.id, ...d.data() }));
     lista.sort((a, b) => ((a.orden ?? 9999) - (b.orden ?? 9999)) || String(a.nombre).localeCompare(String(b.nombre), 'es'));
@@ -453,6 +459,57 @@ async function cargarProductos() {
   } finally {
     est.cargandoProductos = false;
   }
+}
+
+// Lo que dice la última revisión automática de la tienda del proveedor.
+function hace(fecha) {
+  const min = Math.round((Date.now() - fecha) / 60000);
+  if (min < 2) return 'hace un momento';
+  if (min < 60) return `hace ${min} min`;
+  const horas = Math.round(min / 60);
+  if (horas < 48) return `hace ${horas} h`;
+  return `hace ${Math.round(horas / 24)} días`;
+}
+
+function estadoProveedor(p) {
+  const d = est.disponibilidad && est.disponibilidad.productos ? est.disponibilidad.productos[p.id] : null;
+  if (!d) {
+    return h('p', { class: 'producto-fila-fv', text: 'Proveedor: aún sin revisión automática (se usan las tallas cargadas aquí).' });
+  }
+  const fecha = Date.parse(d.revisado || '');
+  const partes = [];
+  const alertas = [];
+  partes.push(d.agotado ? 'agotado' : `${(d.tallas || []).length} tallas disponibles`);
+  if (typeof d.precio === 'number') {
+    partes.push(`precio ${soles(d.precio)}${d.oferta ? ' (en oferta)' : ''}`);
+    if (d.precio <= p.precio) alertas.push(`En el proveedor cuesta ${soles(d.precio)}, igual o menos que tu precio: la tienda lo muestra como "No disponible" hasta que lo ajustes.`);
+    else if (typeof p.precioTienda === 'number' && Math.abs(d.precio - p.precioTienda) >= 1) alertas.push(`El precio en tienda cambió: ahora es ${soles(d.precio)} (aquí dice ${soles(p.precioTienda)}).`);
+  }
+  if (Number.isFinite(fecha)) partes.push(`revisado ${hace(fecha)}`);
+  return h('div', null,
+    h('p', { class: `producto-fila-fv${d.agotado ? ' fv-agotado' : ''}`, text: `Proveedor: ${partes.join(' · ')}` }),
+    alertas.map((x) => h('p', { class: 'producto-fila-alerta', text: x })));
+}
+
+// Lista que usa la sincronización automática (se guarda como secreto en GitHub).
+async function copiarMapaProveedor() {
+  if (!est.productosListos) await cargarProductos();
+  const mapa = {};
+  for (const p of est.productos) {
+    const priv = est.privados.get(p.id) || {};
+    const m = /\/product\/([0-9]{5,12})(?:[/?#]|$)/.exec(String(priv.proveedorUrl || ''));
+    if (!m) continue;
+    mapa[p.id] = [m[1], typeof priv.fvColor === 'string' ? priv.fvColor : ''];
+  }
+  const n = Object.keys(mapa).length;
+  if (!n) {
+    avisar('Ningún producto tiene enlace del proveedor.', 'error');
+    return;
+  }
+  const ok = await copiarTexto(JSON.stringify(mapa));
+  avisar(ok
+    ? `Copiada la lista de ${n} modelos. Pégala en GitHub → kicksaltoque → Settings → Secrets and variables → Actions → FV_MAPA → Update.`
+    : 'No se pudo copiar. Inténtalo de nuevo.', ok ? 'ok' : 'error', 12000);
 }
 
 function pintarProductos() {
@@ -489,6 +546,7 @@ function pintarProductos() {
           typeof p.precioTienda === 'number' ? ` (en tienda ${soles(p.precioTienda)})` : '',
           ` · ${p.tallas.length} ${p.tallas.length === 1 ? 'talla' : 'tallas'} · ${p.imagenes.length} ${p.imagenes.length === 1 ? 'foto' : 'fotos'}`,
           p.activo ? '' : ' · OCULTO'),
+        estadoProveedor(p),
         privado && privado.nota ? h('p', { class: 'producto-fila-nota', text: `Nota: ${privado.nota}` }) : null),
       h('div', { class: 'producto-fila-acciones' },
         h('label', { class: 'interruptor' },
@@ -674,6 +732,7 @@ async function guardarProducto(e) {
   const anterior = est.privados.get(id) || {};
   if (typeof anterior.precioOficial === 'number') privado.precioOficial = anterior.precioOficial;
   if (typeof anterior.revisado === 'string') privado.revisado = anterior.revisado;
+  if (typeof anterior.fvColor === 'string') privado.fvColor = anterior.fvColor;
 
   const boton = $('btn-guardar-producto');
   boton.disabled = true;
@@ -722,48 +781,86 @@ async function leerCatalogoInicial() {
 async function importarCatalogo() {
   const catalogo = await leerCatalogoInicial();
   if (!catalogo || typeof catalogo !== 'object') {
-    avisar('No se pudo leer el archivo catalogo-inicial.json.', 'error');
+    avisar('No se pudo leer el archivo del catálogo.', 'error');
     return;
   }
   if (!est.productosListos) await cargarProductos();
-  const existentes = new Set(est.productos.map((x) => x.id));
+  const porId = new Map(est.productos.map((x) => [x.id, x]));
+  const idValido = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(id);
   const candidatos = (Array.isArray(catalogo.productos) ? catalogo.productos : [])
-    .filter((x) => x && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x.id) && !existentes.has(x.id));
-  if (!candidatos.length) {
-    avisar('Todos los productos del catálogo inicial ya están cargados.');
+    .filter((x) => x && idValido(x.id) && !porId.has(x.id));
+  // Cambios a modelos que ya están: solo tallas, precios y visibilidad.
+  const cambios = (Array.isArray(catalogo.actualizar) ? catalogo.actualizar : [])
+    .filter((x) => x && idValido(x.id) && porId.has(x.id));
+  if (!candidatos.length && !cambios.length) {
+    avisar('No hay nada nuevo: todos los productos del archivo ya están cargados.');
     return;
   }
-  if (!(await confirmar(`Se agregarán ${candidatos.length} productos del catálogo inicial (los que ya existen no se tocan). ¿Continuar?`, 'Sí, importar'))) return;
+  const partes = [];
+  if (candidatos.length) partes.push(`se agregarán ${candidatos.length} productos nuevos`);
+  if (cambios.length) partes.push(`se actualizarán ${cambios.length} existentes (tallas, precios y visibilidad)`);
+  if (!(await confirmar(`Con este archivo ${partes.join(' y ')}. ¿Continuar?`, 'Sí, continuar'))) return;
 
   const lote = writeBatch(db);
-  let cuantos = 0;
+  let nuevos = 0;
+  let actualizados = 0;
   const fallidos = [];
   for (const x of candidatos) {
     const { datos, error } = prepararProducto(x.publico || {});
     if (error) {
       fallidos.push(`${x.id}: ${error}`);
-    } else {
-      const priv = x.privado || {};
-      lote.set(doc(db, 'productos', x.id), { ...datos, creado: serverTimestamp(), actualizado: serverTimestamp() });
-      const privado = {
-        proveedorUrl: /^https:\/\//i.test(enlaceSeguro(String(priv.proveedorUrl || ''))) ? String(priv.proveedorUrl).slice(0, 600) : '',
-        nota: limpiar(priv.nota, 500),
-        actualizado: serverTimestamp(),
-      };
-      if (typeof priv.precioOficial === 'number') privado.precioOficial = priv.precioOficial;
-      if (typeof priv.revisado === 'string') privado.revisado = limpiar(priv.revisado, 20);
-      lote.set(doc(db, 'productosPrivado', x.id), privado);
-      cuantos += 1;
+      continue;
     }
+    const priv = x.privado || {};
+    lote.set(doc(db, 'productos', x.id), { ...datos, creado: serverTimestamp(), actualizado: serverTimestamp() });
+    const privado = {
+      proveedorUrl: /^https:\/\//i.test(enlaceSeguro(String(priv.proveedorUrl || ''))) ? String(priv.proveedorUrl).slice(0, 600) : '',
+      nota: limpiar(priv.nota, 500),
+      actualizado: serverTimestamp(),
+    };
+    if (typeof priv.precioOficial === 'number') privado.precioOficial = priv.precioOficial;
+    if (typeof priv.revisado === 'string') privado.revisado = limpiar(priv.revisado, 20);
+    if (typeof priv.fvColor === 'string') privado.fvColor = limpiar(priv.fvColor, 40);
+    lote.set(doc(db, 'productosPrivado', x.id), privado);
+    nuevos += 1;
+  }
+  for (const c of cambios) {
+    const actual = porId.get(c.id);
+    const entrada = {
+      nombre: actual.nombre,
+      marca: actual.marca,
+      precio: 'precio' in c ? c.precio : actual.precio,
+      precioTienda: 'precioTienda' in c ? c.precioTienda : actual.precioTienda,
+      imagenes: actual.imagenes,
+      tallas: Array.isArray(c.tallas) ? c.tallas : actual.tallas,
+      detalles: actual.detalles || [],
+      descripcion: actual.descripcion || '',
+      orden: actual.orden,
+      destacado: actual.destacado === true,
+      activo: typeof c.activo === 'boolean' ? c.activo : actual.activo === true,
+    };
+    const { datos, error } = prepararProducto(entrada);
+    if (error) {
+      fallidos.push(`${c.id}: ${error}`);
+      continue;
+    }
+    const cambio = { tallas: datos.tallas, precio: datos.precio, activo: datos.activo, actualizado: serverTimestamp() };
+    if ('precioTienda' in datos) cambio.precioTienda = datos.precioTienda;
+    lote.update(doc(db, 'productos', c.id), cambio);
+    if (typeof c.fvColor === 'string') lote.set(doc(db, 'productosPrivado', c.id), { fvColor: limpiar(c.fvColor, 40) }, { merge: true });
+    actualizados += 1;
   }
   if (fallidos.length) console.warn('Productos no importados:', fallidos);
-  if (!cuantos) {
+  if (!nuevos && !actualizados) {
     avisar('Ningún producto del archivo es válido.', 'error');
     return;
   }
   try {
     await lote.commit();
-    avisar(`Listo: ${cuantos} productos importados.`, 'ok');
+    const hecho = [];
+    if (nuevos) hecho.push(`${nuevos} nuevos`);
+    if (actualizados) hecho.push(`${actualizados} actualizados`);
+    avisar(`Listo: ${hecho.join(' y ')}.${fallidos.length ? ` ${fallidos.length} con datos inválidos (no se tocaron).` : ''}`, 'ok', 6000);
     await cargarProductos();
   } catch (err) {
     console.error(err);
@@ -972,6 +1069,7 @@ function conectar() {
 
   $('btn-nuevo-producto').addEventListener('click', () => abrirEditor(null));
   $('btn-importar').addEventListener('click', importarCatalogo);
+  $('btn-mapa-fv').addEventListener('click', copiarMapaProveedor);
   $('btn-agregar-foto').addEventListener('click', () => {
     if (est.fotos.length < 12) est.fotos.push('');
     pintarFotos();

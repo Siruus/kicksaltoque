@@ -24,8 +24,12 @@ const est = {
   cargado: false,
   marca: 'todas',
   orden: 'destacados',
-  destacados: [],
+  vitrina: [],
   indice: 0,
+  reproduciendo: true,
+  pausaUsuario: false,
+  temporizador: null,
+  disponibilidad: null,
   usuario: null,
   perfil: null,
   miOpinion: null,
@@ -61,6 +65,8 @@ function normalizarProducto(id, d) {
     detalles: (Array.isArray(d.detalles) ? d.detalles : []).filter((x) => typeof x === 'string').slice(0, 20),
     imagenes,
     tallas: (Array.isArray(d.tallas) ? d.tallas : []).filter((x) => typeof x === 'string' && x && x.length <= 30).slice(0, 40),
+    tallasCatalogo: [],
+    noDisponible: false,
     destacado: d.destacado === true,
     orden: typeof d.orden === 'number' ? d.orden : 999,
   };
@@ -69,17 +75,22 @@ function normalizarProducto(id, d) {
 async function cargarCatalogo() {
   pintarEsqueletos();
   try {
-    const snap = await getDocs(query(collection(db, 'productos'), where('activo', '==', true)));
+    const [snap, disponibilidad, vitrina] = await Promise.all([
+      getDocs(query(collection(db, 'productos'), where('activo', '==', true))),
+      leerDisponibilidad(),
+      leerVitrina(),
+    ]);
+    est.disponibilidad = disponibilidad;
     const lista = [];
     snap.forEach((d) => {
       const p = normalizarProducto(d.id, d.data());
-      if (p) lista.push(p);
+      if (p) lista.push(aplicarDisponibilidad(p, disponibilidad));
     });
     lista.sort((a, b) => (a.orden - b.orden) || a.nombre.localeCompare(b.nombre, 'es'));
     est.productos = lista;
     est.porId = new Map(lista.map((p) => [p.id, p]));
     est.cargado = true;
-    pintarDestacados();
+    pintarVitrina(vitrina);
     pintarFiltros();
     pintarGrilla();
     leerHash();
@@ -130,50 +141,210 @@ function foto(url, lado, alt, extra = {}) {
   });
 }
 
-/* ---------- Carrusel de destacados ---------- */
-function pintarDestacados() {
-  const seccion = $('destacados');
-  let lista = est.productos.filter((p) => p.destacado);
-  if (!lista.length) lista = est.productos.slice(0, 5);
-  lista = lista.slice(0, 8);
-  est.destacados = lista;
+/* ---------- Disponibilidad (tallas vigentes en la tienda del proveedor) ---------- */
+// disponibilidad.json lo genera cada 30 minutos una tarea automática del
+// repositorio. Si falta o está viejo, se usan las tallas del catálogo.
+const VIGENCIA_DISPONIBILIDAD_MS = 3 * 24 * 60 * 60 * 1000;
+
+async function leerDisponibilidad(sinCache = false) {
+  try {
+    const r = await fetch(`disponibilidad.json?t=${Math.floor(Date.now() / 120000)}`, { cache: sinCache ? 'no-store' : 'no-cache' });
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d || typeof d !== 'object' || !d.productos || typeof d.productos !== 'object') return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+// "US 7.5 · EU 40⅔" -> ["US:7.5", "EU:40"]
+function clavesTalla(t) {
+  const claves = [];
+  const us = /US\s*([0-9]+(?:[.,][0-9]+)?)/i.exec(t);
+  const eu = /EU\s*([0-9]+(?:[.,][0-9]+)?)/i.exec(t);
+  if (us) claves.push(`US:${Number(us[1].replace(',', '.'))}`);
+  else if (eu) claves.push(`EU:${Number(eu[1].replace(',', '.'))}`);
+  else {
+    const n = /([0-9]+(?:[.,][0-9]+)?)/.exec(t);
+    if (n) claves.push(`US:${Number(n[1].replace(',', '.'))}`);
+  }
+  return claves;
+}
+
+function datoVigente(disponibilidad, id) {
+  const x = disponibilidad && disponibilidad.productos ? disponibilidad.productos[id] : null;
+  if (!x || typeof x !== 'object' || !Array.isArray(x.tallas)) return null;
+  const fecha = Date.parse(x.revisado || '');
+  if (!Number.isFinite(fecha) || Date.now() - fecha > VIGENCIA_DISPONIBILIDAD_MS) return null;
+  return x;
+}
+
+function aplicarDisponibilidad(p, disponibilidad) {
+  p.tallasCatalogo = p.tallas;
+  const x = datoVigente(disponibilidad, p.id);
+  if (!x) return p;
+  const hay = new Set(x.tallas.filter((k) => typeof k === 'string'));
+  p.tallas = p.tallasCatalogo.filter((t) => clavesTalla(t).some((k) => hay.has(k)));
+  if (typeof x.precio === 'number' && x.precio > 0) {
+    // Si en tienda ahora cuesta menos que aquí, el modelo se pausa hasta revisarlo.
+    if (x.precio <= p.precio) {
+      p.tallas = [];
+      p.noDisponible = true;
+      p.precioTienda = null;
+    } else if (p.precioTienda && x.precio < p.precioTienda) {
+      p.precioTienda = x.precio;
+    }
+  }
+  return p;
+}
+
+// Justo antes de enviar un pedido se vuelve a mirar si la talla sigue.
+async function tallaSigueDisponible(p, talla) {
+  const d = await leerDisponibilidad(true);
+  const x = datoVigente(d, p.id);
+  if (!x) return true;
+  if (typeof x.precio === 'number' && x.precio <= p.precio) return false;
+  const hay = new Set(x.tallas);
+  return clavesTalla(talla).some((k) => hay.has(k));
+}
+
+/* ---------- Vitrina (panel publicitario) ---------- */
+const INTERVALO_VITRINA_MS = 3500;
+const RUTA_VITRINA = /^img\/hero\/[a-z0-9-]+\.(?:jpg|webp|png)$/;
+const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+async function leerVitrina() {
+  try {
+    const r = await fetch('hero.json?v=3', { cache: 'no-cache' });
+    if (!r.ok) return [];
+    const d = await r.json();
+    return Array.isArray(d && d.slides) ? d.slides : [];
+  } catch {
+    return [];
+  }
+}
+
+function pintarVitrina(slides) {
+  const seccion = $('vitrina');
+  const lista = [];
+  for (const s of slides) {
+    if (!s || typeof s !== 'object') continue;
+    const p = est.porId.get(String(s.producto || ''));
+    if (!p || !RUTA_VITRINA.test(String(s.imagen || ''))) continue;
+    lista.push({
+      p,
+      imagen: s.imagen,
+      imagenMovil: RUTA_VITRINA.test(String(s.imagenMovil || '')) ? s.imagenMovil : s.imagen,
+      etiqueta: typeof s.etiqueta === 'string' ? s.etiqueta.slice(0, 40) : '',
+      titulo: typeof s.titulo === 'string' && s.titulo.trim() ? s.titulo.slice(0, 80) : p.nombre,
+      alt: typeof s.alt === 'string' ? s.alt.slice(0, 200) : `${p.marca} ${p.nombre}`,
+      tono: s.tono === 'claro' ? 'claro' : 'oscuro',
+    });
+    if (lista.length === 10) break;
+  }
+  est.vitrina = lista;
   if (!lista.length) {
     seccion.hidden = true;
     return;
   }
-  const pista = $('destacados-pista');
-  vaciar(pista, lista.map((p, i) => h('li', {
-    class: 'destacado',
+  const n = lista.length;
+  vaciar($('vitrina-pista'), lista.map((s, i) => h('li', {
+    class: `vitrina-slide tono-${s.tono}`,
+    role: 'group',
     'aria-roledescription': 'diapositiva',
-    'aria-label': `${i + 1} de ${lista.length}: ${p.marca} ${p.nombre}`,
+    'aria-label': `${i + 1} de ${n}: ${s.p.marca} ${s.p.nombre}`,
   },
-    h('div', { class: 'destacado-texto' },
-      h('p', { class: 'destacado-marca', text: p.marca }),
-      h('h2', { class: 'destacado-nombre', text: p.nombre }),
-      h('div', { class: 'precio-bloque' }, partesPrecio(p)),
-      h('a', { class: 'btn btn-oro', href: `#p=${encodeURIComponent(p.id)}` }, 'Ver modelo')),
-    h('a', { class: 'destacado-foto', href: `#p=${encodeURIComponent(p.id)}`, tabindex: '-1', 'aria-hidden': 'true', draggable: 'false' },
-      foto(p.imagenes[0], 900, '', i === 0 ? { loading: 'eager', fetchpriority: 'high' } : {})))));
+    h('a', { class: 'vitrina-enlace', href: `#p=${encodeURIComponent(s.p.id)}`, draggable: 'false' },
+      h('picture', { class: 'vitrina-foto' },
+        h('source', { media: '(max-width: 700px)', srcset: s.imagenMovil, width: 900, height: 1200 }),
+        h('img', {
+          src: s.imagen, alt: s.alt, width: 1920, height: 1000, draggable: 'false', decoding: 'async',
+          loading: i === 0 ? 'eager' : 'lazy', fetchpriority: i === 0 ? 'high' : null,
+        })),
+      h('div', { class: 'vitrina-texto' },
+        h('p', { class: 'vitrina-etiqueta' },
+          s.etiqueta ? h('span', { class: 'vitrina-sello', text: s.etiqueta }) : null,
+          h('span', { text: s.p.marca })),
+        h('h2', { class: 'vitrina-titulo', text: s.titulo }),
+        h('p', { class: 'vitrina-precio', text: soles(s.p.precio) }),
+        h('span', { class: 'btn btn-oro vitrina-cta' }, 'Ver modelo'))))));
+  vaciar($('vitrina-puntos'), lista.map((s, i) => h('button', {
+    type: 'button', class: 'vitrina-punto', 'aria-label': `Ver ${s.p.nombre}`,
+    onclick: () => { irAVitrina(i); reiniciarVitrina(); },
+  }, h('span', { class: 'vitrina-punto-barra' }))));
+  const unico = n < 2;
+  for (const id of ['vitrina-anterior', 'vitrina-siguiente', 'vitrina-puntos', 'vitrina-pausa']) $(id).hidden = unico;
   seccion.hidden = false;
-  const unico = lista.length < 2;
-  $('destacado-anterior').hidden = unico;
-  $('destacado-siguiente').hidden = unico;
-  $('destacados-cuenta').hidden = unico;
-  irADestacado(0);
+  irAVitrina(0, false);
+  if (!unico) reiniciarVitrina();
 }
 
-function irADestacado(i) {
-  const n = est.destacados.length;
+function irAVitrina(i, anunciar = true) {
+  const n = est.vitrina.length;
   if (!n) return;
   est.indice = ((i % n) + n) % n;
-  const pista = $('destacados-pista');
-  pista.style.transform = `translateX(${-100 * est.indice}%)`;
-  [...pista.children].forEach((li, k) => {
+  [...$('vitrina-pista').children].forEach((li, k) => {
     const activo = k === est.indice;
+    li.classList.toggle('activa', activo);
     li.inert = !activo;
     li.setAttribute('aria-hidden', activo ? 'false' : 'true');
+    // Precarga la siguiente para que el cambio sea limpio.
+    if (k === (est.indice + 1) % n) {
+      const img = li.querySelector('img');
+      if (img) img.loading = 'eager';
+    }
   });
-  $('destacados-cuenta').textContent = `${est.indice + 1} / ${n}`;
+  [...$('vitrina-puntos').children].forEach((b, k) => {
+    b.classList.toggle('activo', k === est.indice);
+    if (k === est.indice) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+  if (anunciar && !est.reproduciendo) {
+    const s = est.vitrina[est.indice];
+    $('vitrina-anuncio').textContent = `${est.indice + 1} de ${n}: ${s.p.marca} ${s.p.nombre}`;
+  }
+}
+
+function detenerVitrina() {
+  clearTimeout(est.temporizador);
+  est.temporizador = null;
+  $('vitrina').classList.add('en-pausa');
+}
+
+function reiniciarVitrina() {
+  clearTimeout(est.temporizador);
+  est.temporizador = null;
+  const seccion = $('vitrina');
+  if (est.vitrina.length < 2 || !est.reproduciendo || document.hidden) {
+    seccion.classList.add('en-pausa');
+    return;
+  }
+  seccion.classList.remove('en-pausa');
+  // Reinicia la animación de la barra del punto activo.
+  seccion.style.setProperty('--vitrina-ms', `${INTERVALO_VITRINA_MS}ms`);
+  const barra = $('vitrina-puntos').children[est.indice];
+  if (barra) {
+    barra.classList.remove('activo');
+    void barra.offsetWidth;
+    barra.classList.add('activo');
+  }
+  est.temporizador = setTimeout(() => {
+    irAVitrina(est.indice + 1, false);
+    reiniciarVitrina();
+  }, INTERVALO_VITRINA_MS);
+}
+
+function pausarVitrina(pausar) {
+  est.reproduciendo = !pausar;
+  if (pausar) detenerVitrina(); else reiniciarVitrina();
+}
+
+function alternarPausaUsuario() {
+  est.pausaUsuario = !est.pausaUsuario;
+  const b = $('vitrina-pausa');
+  b.setAttribute('aria-pressed', est.pausaUsuario ? 'true' : 'false');
+  b.setAttribute('aria-label', est.pausaUsuario ? 'Reanudar la vitrina' : 'Pausar la vitrina');
+  pausarVitrina(est.pausaUsuario);
 }
 
 /* ---------- Filtros y grilla ---------- */
@@ -214,7 +385,7 @@ function pintarGrilla() {
   vaciar(grilla, lista.map((p) => {
     const dos = Boolean(p.imagenes[1]);
     let aviso = null;
-    if (!p.tallas.length) aviso = 'Sin tallas por ahora';
+    if (!p.tallas.length) aviso = p.noDisponible ? 'No disponible' : 'Agotado por ahora';
     else if (p.tallas.length <= 3) aviso = 'Últimas tallas';
     return h('a', { class: 'tarjeta', href: `#p=${encodeURIComponent(p.id)}` },
       h('div', { class: `tarjeta-foto${dos ? ' con-dos' : ''}` },
@@ -286,7 +457,7 @@ function abrirProducto(p) {
     $('btn-ordenar').hidden = false;
   } else {
     vaciar(cajaTallas, h('p', { class: 'tallas-agotado' },
-      'Por ahora no hay tallas disponibles de este modelo. ',
+      p.noDisponible ? 'Este modelo no está disponible por ahora. ' : 'Por ahora no hay tallas disponibles de este modelo. ',
       h('a', { href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, 'Escríbenos por Instagram'),
       ' y te avisamos cuando vuelva.'));
     $('btn-ordenar').hidden = true;
@@ -724,6 +895,10 @@ async function realizarPedido(e) {
   }
 
   await conBotonOcupado(form, 'Enviando tu pedido…', async () => {
+    if (!(await tallaSigueDisponible(p, talla))) {
+      mostrarError($('pe-error'), `La talla ${talla} se acaba de agotar. Cierra esta ventana y elige otra talla.`);
+      return;
+    }
     try {
       // Se revisa en el momento si el perfil ya existe, porque de eso depende
       // qué campos acepta la base de datos.
@@ -976,18 +1151,28 @@ function conectar() {
     if (!est.usuario) est.alIngresar = null;
   });
 
-  // Carrusel de destacados
-  $('destacado-anterior').addEventListener('click', () => irADestacado(est.indice - 1));
-  $('destacado-siguiente').addEventListener('click', () => irADestacado(est.indice + 1));
-  const visor = $('destacados-visor');
-  visor.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); irADestacado(est.indice - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); irADestacado(est.indice + 1); }
+  // Vitrina
+  $('vitrina-anterior').addEventListener('click', () => { irAVitrina(est.indice - 1); reiniciarVitrina(); });
+  $('vitrina-siguiente').addEventListener('click', () => { irAVitrina(est.indice + 1); reiniciarVitrina(); });
+  $('vitrina-pausa').addEventListener('click', alternarPausaUsuario);
+  const vitrina = $('vitrina');
+  // Se detiene mientras el mouse o el foco del teclado están encima.
+  vitrina.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !est.pausaUsuario) pausarVitrina(true); });
+  vitrina.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !est.pausaUsuario) pausarVitrina(false); });
+  vitrina.addEventListener('focusin', () => { if (!est.pausaUsuario) pausarVitrina(true); });
+  vitrina.addEventListener('focusout', (e) => {
+    if (!est.pausaUsuario && !vitrina.contains(e.relatedTarget)) pausarVitrina(false);
   });
-  alDeslizar(visor, {
-    izquierda: () => irADestacado(est.indice + 1),
-    derecha: () => irADestacado(est.indice - 1),
+  vitrina.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); irAVitrina(est.indice - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); irAVitrina(est.indice + 1); }
   });
+  alDeslizar($('vitrina-visor'), {
+    izquierda: () => { irAVitrina(est.indice + 1); reiniciarVitrina(); },
+    derecha: () => { irAVitrina(est.indice - 1); reiniciarVitrina(); },
+  });
+  document.addEventListener('visibilitychange', () => reiniciarVitrina());
+  if (reducirMovimiento.matches) vitrina.classList.add('sin-movimiento');
 
   // Catálogo
   $('orden').addEventListener('change', (e) => {

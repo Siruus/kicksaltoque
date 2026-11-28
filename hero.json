@@ -1,0 +1,13 @@
+{
+  "version": 3,
+  "nota": "Vitrina de la portada. Cada diapositiva lleva al producto indicado; el precio y la marca salen del catálogo. Si un producto se oculta, su diapositiva desaparece sola.",
+  "slides": [
+    { "producto": "adidas-pw-adistar-jellyfish-rojo", "imagen": "img/hero/jellyfish-rojo.jpg", "imagenMovil": "img/hero/jellyfish-rojo-m.jpg", "etiqueta": "Nuevo", "titulo": "Pharrell Adistar Jellyfish", "alt": "Zapatilla adidas Adistar Jellyfish roja flotando sobre un pedestal negro en un estudio iluminado en rojo" },
+    { "producto": "air-jordan-4-retro-tour-yellow", "imagen": "img/hero/aj4-tour-yellow.jpg", "imagenMovil": "img/hero/aj4-tour-yellow-m.jpg", "etiqueta": "Ícono", "titulo": "Air Jordan 4 \"Tour Yellow\"", "alt": "Air Jordan 4 Tour Yellow flotando sobre un pedestal de concreto bajo un haz de luz dorada" },
+    { "producto": "pokemon-megaride-f50-rayquaza", "imagen": "img/hero/rayquaza.jpg", "imagenMovil": "img/hero/rayquaza-m.jpg", "etiqueta": "Colección Pokémon", "titulo": "Megaride F50 \"Rayquaza\"", "alt": "adidas Megaride F50 Rayquaza verde flotando sobre un pedestal de piedra en un estudio verde esmeralda" },
+    { "producto": "pokemon-superstar-charizard", "imagen": "img/hero/charizard.jpg", "imagenMovil": "img/hero/charizard-m.jpg", "etiqueta": "Colección Pokémon", "titulo": "Superstar \"Charizard\"", "alt": "adidas Superstar Charizard naranja flotando sobre roca volcánica entre chispas" },
+    { "producto": "air-max-jogo-bonito", "imagen": "img/hero/jogo-bonito.jpg", "imagenMovil": "img/hero/jogo-bonito-m.jpg", "etiqueta": "Edición fútbol", "titulo": "Air Max Jogo Bonito", "alt": "Nike Air Max Jogo Bonito azul flotando sobre el círculo central de una cancha en un estudio azul" },
+    { "producto": "air-jordan-8-retro-chrome", "imagen": "img/hero/aj8-chrome.jpg", "imagenMovil": "img/hero/aj8-chrome-m.jpg", "etiqueta": "Nuevo", "titulo": "Air Jordan 8 \"Chrome\"", "alt": "Air Jordan 8 Chrome negra flotando sobre un pedestal cromado entre luces de neón" },
+    { "producto": "air-jordan-1-high-og-love-letter", "imagen": "img/hero/aj1-love-letter.jpg", "imagenMovil": "img/hero/aj1-love-letter-m.jpg", "etiqueta": "Clásico", "titulo": "Air Jordan 1 High OG \"Love Letter\"", "alt": "Air Jordan 1 High OG Love Letter flotando sobre un pedestal de madera en un estudio cálido" }
+  ]
+}

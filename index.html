@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body>
   <a class="saltar" href="#catalogo">Saltar al catálogo</a>
@@ -51,22 +51,25 @@
 
   <main id="inicio">
     <h1 class="solo-lectores">Kicks al Toque: zapatillas originales a menor precio</h1>
-    <!-- Carrusel de modelos destacados -->
-    <section class="destacados" id="destacados" aria-roledescription="carrusel" aria-label="Modelos destacados" hidden>
-      <div class="contenedor destacados-marco">
-        <div class="destacados-visor" id="destacados-visor" tabindex="0" aria-label="Modelos destacados. Usa las flechas izquierda y derecha para cambiar.">
-          <ul class="destacados-pista" id="destacados-pista"></ul>
-        </div>
-        <div class="destacados-controles">
-          <button type="button" class="btn-flecha" id="destacado-anterior" aria-label="Modelo anterior">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <p class="destacados-cuenta" id="destacados-cuenta" aria-live="polite"></p>
-          <button type="button" class="btn-flecha" id="destacado-siguiente" aria-label="Modelo siguiente">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
-        </div>
+    <!-- Vitrina: panel publicitario con fotos de campaña -->
+    <section class="vitrina" id="vitrina" aria-roledescription="carrusel" aria-label="Modelos en vitrina" hidden>
+      <div class="vitrina-visor" id="vitrina-visor">
+        <ul class="vitrina-pista" id="vitrina-pista"></ul>
       </div>
+      <div class="vitrina-controles">
+        <button type="button" class="vitrina-flecha" id="vitrina-anterior" aria-label="Anterior">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="vitrina-puntos" id="vitrina-puntos"></div>
+        <button type="button" class="vitrina-flecha" id="vitrina-siguiente" aria-label="Siguiente">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" class="vitrina-pausa" id="vitrina-pausa" aria-label="Pausar la vitrina" aria-pressed="false">
+          <svg class="icono-pausa" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <svg class="icono-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>
+        </button>
+      </div>
+      <p class="solo-lectores" id="vitrina-anuncio" aria-live="polite"></p>
     </section>
 
     <!-- Por qué comprar aquí -->
