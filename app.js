@@ -17,6 +17,7 @@ noEnmarcar();
 const $ = (id) => document.getElementById(id);
 const ESPERA_ENTRE_PEDIDOS_MS = 60 * 1000;
 const INSTAGRAM = 'https://www.instagram.com/kicksaltoque/';
+const WHATSAPP = '51948088743';
 
 const est = {
   productos: [],
@@ -60,7 +61,8 @@ function normalizarProducto(id, d) {
     nombre: d.nombre,
     marca: typeof d.marca === 'string' ? d.marca : '',
     precio: d.precio,
-    precioTienda: typeof d.precioTienda === 'number' && d.precioTienda > d.precio ? d.precioTienda : null,
+    // El precio de tienda ya no se muestra en la página: solo el precio de venta.
+    precioTienda: null,
     descripcion: typeof d.descripcion === 'string' ? d.descripcion.slice(0, 3000) : '',
     detalles: (Array.isArray(d.detalles) ? d.detalles : []).filter((x) => typeof x === 'string').slice(0, 20),
     imagenes,
@@ -115,17 +117,8 @@ function pintarEsqueletos() {
   vaciar($('grilla'), tarjetas);
 }
 
-function partesPrecio(p, compacto = false) {
-  const partes = [h('span', { class: 'precio', text: soles(p.precio) })];
-  if (p.precioTienda) {
-    partes.push(h('span', { class: 'precio-tienda' },
-      compacto ? h('span', { class: 'solo-lectores', text: 'Precio en tienda ' }) : 'En tienda ',
-      h('s', { text: soles(p.precioTienda) })));
-    if (!compacto) {
-      partes.push(h('span', { class: 'precio-ahorro', text: `Ahorras ${soles(p.precioTienda - p.precio)}` }));
-    }
-  }
-  return partes;
+function partesPrecio(p) {
+  return [h('span', { class: 'precio', text: soles(p.precio) })];
 }
 
 function foto(url, lado, alt, extra = {}) {
@@ -191,9 +184,6 @@ function aplicarDisponibilidad(p, disponibilidad) {
     if (x.precio <= p.precio) {
       p.tallas = [];
       p.noDisponible = true;
-      p.precioTienda = null;
-    } else if (p.precioTienda && x.precio < p.precioTienda) {
-      p.precioTienda = x.precio;
     }
   }
   return p;
@@ -212,17 +202,27 @@ async function tallaSigueDisponible(p, talla) {
 /* ---------- Vitrina (panel publicitario) ---------- */
 const INTERVALO_VITRINA_MS = 3500;
 const RUTA_VITRINA = /^img\/hero\/[a-z0-9-]+\.(?:jpg|webp|png)$/;
+const FOCO_VITRINA = /^\d{1,3}% \d{1,3}%$/;
 const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 async function leerVitrina() {
   try {
-    const r = await fetch('hero.json?v=3', { cache: 'no-cache' });
+    const r = await fetch('hero.json?v=4', { cache: 'no-cache' });
     if (!r.ok) return [];
     const d = await r.json();
     return Array.isArray(d && d.slides) ? d.slides : [];
   } catch {
     return [];
   }
+}
+
+// Cada palabra del nombre aparece por separado (animación del título).
+function tituloAnimado(texto) {
+  return texto.split(/\s+/).filter(Boolean).flatMap((palabra, i, todas) => {
+    const span = h('span', { text: palabra });
+    span.style.setProperty('--p', String(i));
+    return i < todas.length - 1 ? [span, ' '] : [span];
+  });
 }
 
 function pintarVitrina(slides) {
@@ -235,11 +235,12 @@ function pintarVitrina(slides) {
     lista.push({
       p,
       imagen: s.imagen,
+      imagenMedia: RUTA_VITRINA.test(String(s.imagenMedia || '')) ? s.imagenMedia : '',
       imagenMovil: RUTA_VITRINA.test(String(s.imagenMovil || '')) ? s.imagenMovil : s.imagen,
-      etiqueta: typeof s.etiqueta === 'string' ? s.etiqueta.slice(0, 40) : '',
-      titulo: typeof s.titulo === 'string' && s.titulo.trim() ? s.titulo.slice(0, 80) : p.nombre,
+      titulo: typeof s.titulo === 'string' && s.titulo.trim() ? s.titulo.slice(0, 60) : p.nombre,
+      foco: FOCO_VITRINA.test(String(s.foco || '')) ? s.foco : '',
+      focoMovil: FOCO_VITRINA.test(String(s.focoMovil || '')) ? s.focoMovil : '',
       alt: typeof s.alt === 'string' ? s.alt.slice(0, 200) : `${p.marca} ${p.nombre}`,
-      tono: s.tono === 'claro' ? 'claro' : 'oscuro',
     });
     if (lista.length === 10) break;
   }
@@ -249,32 +250,44 @@ function pintarVitrina(slides) {
     return;
   }
   const n = lista.length;
-  vaciar($('vitrina-pista'), lista.map((s, i) => h('li', {
-    class: `vitrina-slide tono-${s.tono}`,
-    role: 'group',
-    'aria-roledescription': 'diapositiva',
-    'aria-label': `${i + 1} de ${n}: ${s.p.marca} ${s.p.nombre}`,
-  },
-    h('a', { class: 'vitrina-enlace', href: `#p=${encodeURIComponent(s.p.id)}`, draggable: 'false' },
-      h('picture', { class: 'vitrina-foto' },
-        h('source', { media: '(max-width: 700px)', srcset: s.imagenMovil, width: 900, height: 1200 }),
-        h('img', {
-          src: s.imagen, alt: s.alt, width: 1920, height: 1000, draggable: 'false', decoding: 'async',
-          loading: i === 0 ? 'eager' : 'lazy', fetchpriority: i === 0 ? 'high' : null,
-        })),
-      h('div', { class: 'vitrina-texto' },
-        h('p', { class: 'vitrina-etiqueta' },
-          s.etiqueta ? h('span', { class: 'vitrina-sello', text: s.etiqueta }) : null,
-          h('span', { text: s.p.marca })),
-        h('h2', { class: 'vitrina-titulo', text: s.titulo }),
-        h('p', { class: 'vitrina-precio', text: soles(s.p.precio) }),
-        h('span', { class: 'btn btn-oro vitrina-cta' }, 'Ver modelo'))))));
+  const movil = window.matchMedia('(max-width: 700px)');
+  vaciar($('vitrina-pista'), lista.map((s, i) => {
+    const img = h('img', {
+      src: s.imagen,
+      srcset: s.imagenMedia ? `${s.imagenMedia} 1600w, ${s.imagen} 2400w` : null,
+      sizes: s.imagenMedia ? '100vw' : null,
+      alt: s.alt, width: 2400, height: 1340, draggable: 'false', decoding: 'async',
+      // La primera se pide primero; las demás se descargan enseguida para que
+      // ningún cambio quede "en blanco".
+      loading: 'eager', fetchpriority: i === 0 ? 'high' : 'low',
+    });
+    const li = h('li', {
+      class: 'vitrina-slide',
+      role: 'group',
+      'aria-roledescription': 'diapositiva',
+      'aria-label': `${i + 1} de ${n}: ${s.titulo}`,
+    },
+      h('a', { class: 'vitrina-enlace', href: `#p=${encodeURIComponent(s.p.id)}`, draggable: 'false', 'aria-label': `Ver ${s.titulo}` },
+        h('picture', { class: 'vitrina-foto' },
+          h('source', { media: '(max-width: 700px)', srcset: s.imagenMovil }),
+          img),
+        h('div', { class: 'vitrina-texto', 'aria-hidden': 'true' },
+          h('span', { class: 'vitrina-linea' }),
+          h('h2', { class: 'vitrina-titulo' }, tituloAnimado(s.titulo)))));
+    const foco = () => {
+      const f = movil.matches ? (s.focoMovil || '50% 50%') : (s.foco || '');
+      if (f) img.style.setProperty('--foco', f); else img.style.removeProperty('--foco');
+    };
+    foco();
+    movil.addEventListener('change', foco);
+    return li;
+  }));
   vaciar($('vitrina-puntos'), lista.map((s, i) => h('button', {
-    type: 'button', class: 'vitrina-punto', 'aria-label': `Ver ${s.p.nombre}`,
+    type: 'button', class: 'vitrina-punto', 'aria-label': `Ver ${s.titulo}`,
     onclick: () => { irAVitrina(i); reiniciarVitrina(); },
   }, h('span', { class: 'vitrina-punto-barra' }))));
   const unico = n < 2;
-  for (const id of ['vitrina-anterior', 'vitrina-siguiente', 'vitrina-puntos', 'vitrina-pausa']) $(id).hidden = unico;
+  for (const id of ['vitrina-anterior', 'vitrina-siguiente', 'vitrina-puntos']) $(id).hidden = unico;
   seccion.hidden = false;
   irAVitrina(0, false);
   if (!unico) reiniciarVitrina();
@@ -283,68 +296,71 @@ function pintarVitrina(slides) {
 function irAVitrina(i, anunciar = true) {
   const n = est.vitrina.length;
   if (!n) return;
+  const anterior = est.indice;
   est.indice = ((i % n) + n) % n;
-  [...$('vitrina-pista').children].forEach((li, k) => {
+  const slides = [...$('vitrina-pista').children];
+  slides.forEach((li, k) => {
     const activo = k === est.indice;
     li.classList.toggle('activa', activo);
+    li.classList.toggle('saliendo', !activo && k === anterior && anterior !== est.indice);
     li.inert = !activo;
     li.setAttribute('aria-hidden', activo ? 'false' : 'true');
-    // Precarga la siguiente para que el cambio sea limpio.
-    if (k === (est.indice + 1) % n) {
-      const img = li.querySelector('img');
-      if (img) img.loading = 'eager';
-    }
   });
+  // Quita el estado "saliendo" cuando termina el fundido.
+  clearTimeout(est.limpiarSalida);
+  est.limpiarSalida = setTimeout(() => slides.forEach((li) => li.classList.remove('saliendo')), 1200);
   [...$('vitrina-puntos').children].forEach((b, k) => {
     b.classList.toggle('activo', k === est.indice);
     if (k === est.indice) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   });
-  if (anunciar && !est.reproduciendo) {
-    const s = est.vitrina[est.indice];
-    $('vitrina-anuncio').textContent = `${est.indice + 1} de ${n}: ${s.p.marca} ${s.p.nombre}`;
-  }
-}
-
-function detenerVitrina() {
-  clearTimeout(est.temporizador);
-  est.temporizador = null;
-  $('vitrina').classList.add('en-pausa');
+  if (anunciar) $('vitrina-anuncio').textContent = `${est.indice + 1} de ${n}: ${est.vitrina[est.indice].titulo}`;
 }
 
 function reiniciarVitrina() {
   clearTimeout(est.temporizador);
   est.temporizador = null;
   const seccion = $('vitrina');
-  if (est.vitrina.length < 2 || !est.reproduciendo || document.hidden) {
+  if (est.vitrina.length < 2 || document.hidden || est.focoEnVitrina) {
     seccion.classList.add('en-pausa');
     return;
   }
   seccion.classList.remove('en-pausa');
-  // Reinicia la animación de la barra del punto activo.
   seccion.style.setProperty('--vitrina-ms', `${INTERVALO_VITRINA_MS}ms`);
-  const barra = $('vitrina-puntos').children[est.indice];
-  if (barra) {
-    barra.classList.remove('activo');
-    void barra.offsetWidth;
-    barra.classList.add('activo');
+  const punto = $('vitrina-puntos').children[est.indice];
+  if (punto) {
+    punto.classList.remove('activo');
+    void punto.offsetWidth;
+    punto.classList.add('activo');
   }
-  est.temporizador = setTimeout(() => {
+  est.temporizador = setTimeout(async () => {
+    // Espera a que la siguiente foto esté lista para que el cambio sea limpio.
+    const siguiente = $('vitrina-pista').children[(est.indice + 1) % est.vitrina.length];
+    const img = siguiente && siguiente.querySelector('img');
+    if (img && !img.complete) {
+      try { await Promise.race([img.decode(), new Promise((r) => setTimeout(r, 1500))]); } catch { /* sigue igual */ }
+    }
     irAVitrina(est.indice + 1, false);
     reiniciarVitrina();
   }, INTERVALO_VITRINA_MS);
 }
 
-function pausarVitrina(pausar) {
-  est.reproduciendo = !pausar;
-  if (pausar) detenerVitrina(); else reiniciarVitrina();
-}
+/* ---------- Animaciones al hacer scroll ---------- */
+const observadorRevelar = 'IntersectionObserver' in window && !reducirMovimiento.matches
+  ? new IntersectionObserver((entradas) => {
+    for (const e of entradas) {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observadorRevelar.unobserve(e.target);
+      }
+    }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 })
+  : null;
 
-function alternarPausaUsuario() {
-  est.pausaUsuario = !est.pausaUsuario;
-  const b = $('vitrina-pausa');
-  b.setAttribute('aria-pressed', est.pausaUsuario ? 'true' : 'false');
-  b.setAttribute('aria-label', est.pausaUsuario ? 'Reanudar la vitrina' : 'Pausar la vitrina');
-  pausarVitrina(est.pausaUsuario);
+function revelar(el, i = 0) {
+  if (!observadorRevelar) return;
+  el.classList.add('revelar');
+  el.style.setProperty('--i', String(i));
+  observadorRevelar.observe(el);
 }
 
 /* ---------- Filtros y grilla ---------- */
@@ -387,7 +403,7 @@ function pintarGrilla() {
     let aviso = null;
     if (!p.tallas.length) aviso = p.noDisponible ? 'No disponible' : 'Agotado por ahora';
     else if (p.tallas.length <= 3) aviso = 'Últimas tallas';
-    return h('a', { class: 'tarjeta', href: `#p=${encodeURIComponent(p.id)}` },
+    const tarjeta = h('a', { class: 'tarjeta', href: `#p=${encodeURIComponent(p.id)}` },
       h('div', { class: `tarjeta-foto${dos ? ' con-dos' : ''}` },
         aviso ? h('span', { class: 'tarjeta-aviso', text: aviso }) : null,
         foto(p.imagenes[0], 600, '', { class: 'foto-1' }),
@@ -396,8 +412,10 @@ function pintarGrilla() {
       h('div', { class: 'tarjeta-texto' },
         h('p', { class: 'tarjeta-marca', text: p.marca }),
         h('h3', { class: 'tarjeta-nombre', text: p.nombre }),
-        h('div', { class: 'precio-bloque' }, partesPrecio(p, true))));
+        h('div', { class: 'precio-bloque' }, partesPrecio(p))));
+    return tarjeta;
   }));
+  [...grilla.children].forEach((t, i) => revelar(t, i % 4));
 }
 
 /* =====================================================================
@@ -948,7 +966,10 @@ async function realizarPedido(e) {
 }
 
 function mostrarGracias(p, talla) {
-  vaciar($('gracias-texto'), 'Gracias por ordenar ', h('strong', { text: p.nombre }), ` (talla ${talla}).`);
+  vaciar($('gracias-texto'), 'Solicitaste ', h('strong', { text: p.nombre }), ` (talla ${talla}).`);
+  const nombre = est.perfil && est.perfil.nombre ? est.perfil.nombre.split(' ')[0] : '';
+  const mensaje = `Hola${nombre ? `, soy ${nombre}` : ''}. Acabo de solicitar en la web las ${p.marca} ${p.nombre} en talla ${talla}.`;
+  $('btn-gracias-whatsapp').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
   quitarHashProducto();
   if (!dlgGracias.open) dlgGracias.showModal();
 }
@@ -1151,17 +1172,13 @@ function conectar() {
     if (!est.usuario) est.alIngresar = null;
   });
 
-  // Vitrina
+  // Vitrina: pasa sola cada 3.5 s; flechas en los bordes y deslizar en celular.
   $('vitrina-anterior').addEventListener('click', () => { irAVitrina(est.indice - 1); reiniciarVitrina(); });
   $('vitrina-siguiente').addEventListener('click', () => { irAVitrina(est.indice + 1); reiniciarVitrina(); });
-  $('vitrina-pausa').addEventListener('click', alternarPausaUsuario);
   const vitrina = $('vitrina');
-  // Se detiene mientras el mouse o el foco del teclado están encima.
-  vitrina.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !est.pausaUsuario) pausarVitrina(true); });
-  vitrina.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !est.pausaUsuario) pausarVitrina(false); });
-  vitrina.addEventListener('focusin', () => { if (!est.pausaUsuario) pausarVitrina(true); });
+  vitrina.addEventListener('focusin', () => { est.focoEnVitrina = vitrina.matches(':focus-within:has(:focus-visible)'); reiniciarVitrina(); });
   vitrina.addEventListener('focusout', (e) => {
-    if (!est.pausaUsuario && !vitrina.contains(e.relatedTarget)) pausarVitrina(false);
+    if (!vitrina.contains(e.relatedTarget)) { est.focoEnVitrina = false; reiniciarVitrina(); }
   });
   vitrina.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') { e.preventDefault(); irAVitrina(est.indice - 1); }
@@ -1172,7 +1189,18 @@ function conectar() {
     derecha: () => { irAVitrina(est.indice - 1); reiniciarVitrina(); },
   });
   document.addEventListener('visibilitychange', () => reiniciarVitrina());
-  if (reducirMovimiento.matches) vitrina.classList.add('sin-movimiento');
+
+  // Cabecera con sombra al bajar
+  const cabecera = document.querySelector('.cabecera');
+  const marcarCabecera = () => cabecera.classList.toggle('con-sombra', window.scrollY > 8);
+  window.addEventListener('scroll', marcarCabecera, { passive: true });
+  marcarCabecera();
+
+  // Elementos que aparecen al hacer scroll
+  for (const el of document.querySelectorAll('.revelar')) {
+    if (observadorRevelar) observadorRevelar.observe(el); else el.classList.add('visible');
+  }
+  [...document.querySelectorAll('.pasos .revelar')].forEach((el, i) => el.style.setProperty('--i', String(i)));
 
   // Catálogo
   $('orden').addEventListener('change', (e) => {

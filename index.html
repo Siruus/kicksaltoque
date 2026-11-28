@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Kicks al Toque — Zapatillas originales a menor precio</title>
-  <meta name="description" content="Zapatillas 100% originales de Jordan, Nike, adidas Originals, Asics, On y Salomon, más baratas que en tienda. Haz tu pedido y un asesor te contacta al toque.">
+  <title>Kicks al Toque — Zapatillas que se notan</title>
+  <meta name="description" content="Jordan, Nike, adidas Originals, New Balance y más. Elige tu par, solicítalo y un asesor te escribe por WhatsApp al toque.">
   <meta name="theme-color" content="#0E0E10">
-  <meta property="og:title" content="Kicks al Toque — Zapatillas originales a menor precio">
-  <meta property="og:description" content="Jordan, Nike, adidas Originals y más. Originales con boleta, más baratas que en tienda.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Kicks al Toque — Zapatillas que se notan">
+  <meta property="og:description" content="Jordan, Nike, adidas Originals y más. Solicita tu par y un asesor te escribe por WhatsApp.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
@@ -17,9 +18,10 @@
   <link rel="apple-touch-icon" href="img/favicon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="app.js?v=3"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="tema.js?v=4"></script>
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body>
   <a class="saltar" href="#catalogo">Saltar al catálogo</a>
@@ -35,6 +37,13 @@
         <a href="#como-funciona">Cómo funciona</a>
         <a href="#opiniones">Opiniones</a>
       </nav>
+      <button type="button" class="btn-tema" id="btn-tema" aria-pressed="false" aria-label="Cambiar entre modo claro y nocturno">
+        <span class="tema-perilla" aria-hidden="true">
+          <svg class="icono-sol" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+          <svg class="icono-luna" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" focusable="false"><path d="M20.2 14.6A8.3 8.3 0 019.4 3.8a8.6 8.6 0 1010.8 10.8z"/></svg>
+        </span>
+        <span class="tema-texto">Claro</span>
+      </button>
       <div class="cuenta">
         <button type="button" class="btn btn-cuenta" id="btn-cuenta" aria-haspopup="true" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0"/></svg>
@@ -42,7 +51,7 @@
         </button>
         <div class="cuenta-menu" id="cuenta-menu" hidden>
           <p class="cuenta-correo" id="cuenta-correo"></p>
-          <button type="button" id="btn-mis-pedidos">Mis pedidos</button>
+          <button type="button" id="btn-mis-pedidos">Mis solicitudes</button>
           <button type="button" id="btn-salir">Cerrar sesión</button>
         </div>
       </div>
@@ -50,51 +59,27 @@
   </header>
 
   <main id="inicio">
-    <h1 class="solo-lectores">Kicks al Toque: zapatillas originales a menor precio</h1>
+    <h1 class="solo-lectores">Kicks al Toque: zapatillas que se notan</h1>
     <!-- Vitrina: panel publicitario con fotos de campaña -->
     <section class="vitrina" id="vitrina" aria-roledescription="carrusel" aria-label="Modelos en vitrina" hidden>
       <div class="vitrina-visor" id="vitrina-visor">
         <ul class="vitrina-pista" id="vitrina-pista"></ul>
       </div>
-      <div class="vitrina-controles">
-        <button type="button" class="vitrina-flecha" id="vitrina-anterior" aria-label="Anterior">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
-        </button>
-        <div class="vitrina-puntos" id="vitrina-puntos"></div>
-        <button type="button" class="vitrina-flecha" id="vitrina-siguiente" aria-label="Siguiente">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
-        </button>
-        <button type="button" class="vitrina-pausa" id="vitrina-pausa" aria-label="Pausar la vitrina" aria-pressed="false">
-          <svg class="icono-pausa" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-          <svg class="icono-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>
-        </button>
-      </div>
+      <button type="button" class="vitrina-flecha anterior" id="vitrina-anterior" aria-label="Modelo anterior">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button type="button" class="vitrina-flecha siguiente" id="vitrina-siguiente" aria-label="Modelo siguiente">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="vitrina-puntos" id="vitrina-puntos"></div>
       <p class="solo-lectores" id="vitrina-anuncio" aria-live="polite"></p>
-    </section>
-
-    <!-- Por qué comprar aquí -->
-    <section class="garantias" aria-label="Por qué comprar en Kicks al Toque">
-      <div class="contenedor garantias-fila">
-        <div class="garantia">
-          <h2>100% originales</h2>
-          <p>Cada par se compra en tienda oficial y te llega con su boleta.</p>
-        </div>
-        <div class="garantia">
-          <h2>Pagas menos que en tienda</h2>
-          <p>Cada modelo está por debajo de su precio oficial.</p>
-        </div>
-        <div class="garantia">
-          <h2>Pagas cuando tu talla está confirmada</h2>
-          <p>Primero verificamos el stock; recién ahí pagas con Yape, Plin o transferencia.</p>
-        </div>
-      </div>
     </section>
 
     <!-- Catálogo -->
     <section class="seccion" id="catalogo" aria-labelledby="catalogo-titulo">
       <div class="contenedor">
         <div class="seccion-cabeza">
-          <h2 class="seccion-titulo" id="catalogo-titulo">Catálogo</h2>
+          <h2 class="seccion-titulo revelar" id="catalogo-titulo">Catálogo</h2>
           <label class="orden">
             <span>Ordenar</span>
             <select id="orden">
@@ -112,26 +97,31 @@
     <!-- Cómo funciona -->
     <section class="seccion seccion-oscura" id="como-funciona" aria-labelledby="como-titulo">
       <div class="contenedor">
-        <h2 class="seccion-titulo" id="como-titulo">Cómo funciona</h2>
+        <h2 class="seccion-titulo revelar" id="como-titulo">Cómo funciona</h2>
+        <p class="pasos-intro revelar">Pedir tu par toma un minuto. Todo lo demás lo vemos contigo por WhatsApp.</p>
         <ol class="pasos">
-          <li>
-            <h3>Elige tu modelo y tu talla</h3>
-            <p>Entra al modelo que te gusta, marca tu talla y haz tu pedido. No pagas nada todavía.</p>
+          <li class="revelar">
+            <svg class="paso-icono" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 16.5h12.5l4-2.8-1.8-3.6-3.7.9-2.8-3.7H6.6L3 13.2z"/><path d="M3 16.5v2h17.5v-4.8"/></svg>
+            <h3>Elige tu par</h3>
+            <p>Mira el catálogo, entra al modelo que te gusta y marca tu talla.</p>
           </li>
-          <li>
-            <h3>Te contactamos al toque</h3>
-            <p>Un asesor te escribe o te llama para confirmar que tu talla sigue disponible.</p>
+          <li class="revelar">
+            <svg class="paso-icono" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            <h3>Dale a «Solicitar»</h3>
+            <p>Deja tu nombre, tu celular y a dónde te lo llevamos. Aquí no pagas nada.</p>
           </li>
-          <li>
-            <h3>Pagas con Yape, Plin o transferencia</h3>
-            <p>Solo cuando el stock de tu talla está confirmado.</p>
+          <li class="revelar">
+            <svg class="paso-icono" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 11.6a8.4 8.4 0 01-12.4 7.4L3.5 20.5l1.6-4.4a8.4 8.4 0 1115.4-4.5z"/></svg>
+            <h3>Te escribimos por WhatsApp</h3>
+            <p>Un asesor te contacta al toque y confirma que tu talla está disponible.</p>
           </li>
-          <li>
-            <h3>Recibes tu par con boleta</h3>
-            <p>Original y nuevo, en la dirección que nos indiques.</p>
+          <li class="revelar">
+            <svg class="paso-icono" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7.5h11v9H3zM14 10.5h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+            <h3>Pago y entrega por WhatsApp</h3>
+            <p>Coordinas con tu asesor cómo pagar y cuándo recibir tu par.</p>
           </li>
         </ol>
-        <p class="pasos-nota">Cambios y devoluciones hasta 7 días después de la entrega. Tu asesor te explica las condiciones.</p>
+        <p class="pasos-nota revelar">¿Dudas? Escríbenos a WhatsApp: <a href="https://wa.me/51948088743" target="_blank" rel="noopener noreferrer">+51 948 088 743</a></p>
       </div>
     </section>
 
@@ -139,7 +129,7 @@
     <section class="seccion" id="opiniones" aria-labelledby="opiniones-titulo">
       <div class="contenedor opiniones-marco">
         <div class="opiniones-resumen">
-          <h2 class="seccion-titulo" id="opiniones-titulo">Opiniones</h2>
+          <h2 class="seccion-titulo revelar" id="opiniones-titulo">Opiniones</h2>
           <div id="opiniones-promedio"></div>
           <button type="button" class="btn btn-negro" id="btn-opinar">Escribir una opinión</button>
           <p class="opiniones-mia" id="opiniones-mia" hidden></p>
@@ -153,13 +143,28 @@
     <div class="contenedor pie-fila">
       <div class="pie-marca">
         <img src="img/kat-firma-dorada.png" alt="Kicks al Toque" width="520" height="136" loading="lazy">
-        <p>Zapatillas originales, al toque.</p>
+        <p>Kicks al toque · usa lo que se note.</p>
       </div>
       <nav class="pie-redes" aria-label="Redes sociales">
         <h2>Síguenos</h2>
-        <a href="https://www.tiktok.com/@kicksaltoque" target="_blank" rel="noopener noreferrer">TikTok <span>@kicksaltoque</span></a>
-        <a href="https://www.instagram.com/kicksaltoque/" target="_blank" rel="noopener noreferrer">Instagram <span>@kicksaltoque</span></a>
-        <a href="https://www.facebook.com/profile.php?id=61596244786614" target="_blank" rel="noopener noreferrer">Facebook <span>Kicks al Toque</span></a>
+        <div class="redes">
+          <a class="red red-instagram" href="https://www.instagram.com/kicksaltoque/" target="_blank" rel="noopener noreferrer">
+            <span class="red-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></span>
+            <span>Instagram<small>@kicksaltoque</small></span>
+          </a>
+          <a class="red red-tiktok" href="https://www.tiktok.com/@kicksaltoque" target="_blank" rel="noopener noreferrer">
+            <span class="red-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M16.6 3c.4 2.4 1.9 4 4.4 4.3v3.1a8 8 0 01-4.3-1.3v6.4a5.9 5.9 0 11-5.9-5.9c.3 0 .6 0 .9.1v3.2a2.8 2.8 0 102 2.6V3h2.9z"/></svg></span>
+            <span>TikTok<small>@kicksaltoque</small></span>
+          </a>
+          <a class="red red-facebook" href="https://www.facebook.com/profile.php?id=61596244786614" target="_blank" rel="noopener noreferrer">
+            <span class="red-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M13.5 21v-7.4H16l.4-3h-2.9V8.8c0-.9.3-1.5 1.5-1.5h1.5V4.6a20 20 0 00-2.3-.1c-2.2 0-3.8 1.4-3.8 3.9v2.2H8v3h2.4V21h3.1z"/></svg></span>
+            <span>Facebook<small>Kicks al Toque</small></span>
+          </a>
+          <a class="red red-whatsapp" href="https://wa.me/51948088743" target="_blank" rel="noopener noreferrer">
+            <span class="red-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2.2a9.7 9.7 0 00-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1012 2.2zm0 17.7a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 00-.7.3 2.8 2.8 0 00-.9 2.1 4.9 4.9 0 001 2.6 11.2 11.2 0 004.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.4-.2z"/></svg></span>
+            <span>WhatsApp<small>+51 948 088 743</small></span>
+          </a>
+        </div>
       </nav>
       <nav class="pie-enlaces" aria-label="Información">
         <h2>Información</h2>
@@ -202,8 +207,8 @@
           <p class="campo-error" id="prod-talla-error" role="alert" hidden>Elige tu talla para continuar.</p>
         </fieldset>
 
-        <button type="button" class="btn btn-oro btn-grande" id="btn-ordenar">Ordenar</button>
-        <p class="producto-nota">No pagas ahora. Un asesor confirma el stock de tu talla y coordina contigo el pago y la entrega.</p>
+        <button type="button" class="btn btn-oro btn-grande" id="btn-ordenar">Solicitar</button>
+        <p class="producto-nota">Aquí no pagas nada: al solicitar, un asesor te escribe por WhatsApp para confirmar tu talla, el pago y la entrega.</p>
 
         <div class="producto-descripcion" id="prod-descripcion"></div>
         <dl class="producto-detalles" id="prod-detalles"></dl>
@@ -291,7 +296,7 @@
     <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
-    <h2 class="dialogo-titulo" id="pedido-titulo">Tu pedido</h2>
+    <h2 class="dialogo-titulo" id="pedido-titulo">Tu solicitud</h2>
     <div class="pedido-resumen" id="pedido-resumen"></div>
 
     <form id="form-pedido" novalidate>
@@ -349,15 +354,15 @@
 
       <div class="campo">
         <label for="pe-nota">Mensaje para tu asesor <span class="opcional">(opcional)</span></label>
-        <textarea id="pe-nota" rows="2" maxlength="300" placeholder="Ej. prefiero que me escriban por WhatsApp después de las 6 p. m."></textarea>
+        <textarea id="pe-nota" rows="2" maxlength="300" placeholder="Ej. escríbanme después de las 6 p. m."></textarea>
       </div>
 
       <p class="campo-error" id="pe-error" role="alert" hidden></p>
       <div class="pedido-pie">
         <p class="pedido-total">Total <strong id="pe-total"></strong></p>
-        <button type="submit" class="btn btn-oro btn-grande" id="btn-realizar">Realizar pedido</button>
+        <button type="submit" class="btn btn-oro btn-grande" id="btn-realizar">Solicitar</button>
       </div>
-      <p class="producto-nota">Todavía no pagas. Tu asesor confirma el stock y coordina contigo el pago y la entrega.</p>
+      <p class="producto-nota">La plataforma no se usa para pagos: tu asesor coordina todo contigo por WhatsApp.</p>
     </form>
   </dialog>
 
@@ -366,11 +371,15 @@
     <div class="check" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="62" height="62" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </div>
-    <h2 class="dialogo-titulo" id="gracias-titulo">¡Gracias por tu pedido!</h2>
+    <h2 class="dialogo-titulo" id="gracias-titulo">¡Solicitud enviada!</h2>
     <p class="gracias-texto" id="gracias-texto"></p>
-    <p class="gracias-asesor">Un asesor se comunicará contigo lo antes posible.</p>
+    <p class="gracias-asesor"><strong>Un asesor pronto se pondrá en contacto contigo.</strong>La plataforma de momento no se usará para los pagos: todo terminará camino a WhatsApp.</p>
     <div class="fila-botones">
-      <button type="button" class="btn btn-linea" id="btn-gracias-pedidos">Ver mis pedidos</button>
+      <a class="btn btn-whatsapp" id="btn-gracias-whatsapp" href="https://wa.me/51948088743" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2.2a9.7 9.7 0 00-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1012 2.2zm0 17.7a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 19.9z"/></svg>
+        Ir a WhatsApp
+      </a>
+      <button type="button" class="btn btn-linea" id="btn-gracias-pedidos">Ver mis solicitudes</button>
       <button type="button" class="btn btn-negro" id="btn-gracias-seguir">Seguir viendo</button>
     </div>
   </dialog>
@@ -407,7 +416,7 @@
     <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
-    <h2 class="dialogo-titulo" id="mis-pedidos-titulo">Mis pedidos</h2>
+    <h2 class="dialogo-titulo" id="mis-pedidos-titulo">Mis solicitudes</h2>
     <div id="mis-pedidos-lista"></div>
   </dialog>
 

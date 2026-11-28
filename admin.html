@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-PE">
+<html lang="es-PE" data-tema="claro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,9 +14,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="admin.css?v=3">
-  <script type="module" src="admin.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="admin.css?v=4">
+  <script type="module" src="admin.js?v=4"></script>
 </head>
 <body class="panel">
   <header class="cabecera">
@@ -166,12 +166,12 @@
               <label for="ed-precio">Tu precio de venta (S/)</label>
               <input type="number" id="ed-precio" min="1" max="100000" step="0.01" inputmode="decimal" required>
             </div>
-            <div class="campo">
-              <label for="ed-precio-tienda">Precio en tienda (S/) <span class="opcional">(opcional)</span></label>
-              <input type="number" id="ed-precio-tienda" min="1" max="100000" step="0.01" inputmode="decimal" aria-describedby="ed-precio-ayuda">
+            <div class="campo" hidden>
+              <label for="ed-precio-tienda">Precio en tienda (S/)</label>
+              <input type="number" id="ed-precio-tienda" min="1" max="100000" step="0.01" inputmode="decimal">
             </div>
           </div>
-          <p class="campo-ayuda" id="ed-precio-ayuda">Si llenas el precio en tienda, se muestra tachado junto al tuyo con el ahorro. Mantenlo al día: debe ser el precio real y vigente.</p>
+          <p class="campo-ayuda" id="ed-precio-ayuda">En la tienda solo se muestra tu precio de venta.</p>
 
           <div class="campo">
             <label for="ed-descripcion">Descripción</label>

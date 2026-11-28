@@ -483,7 +483,10 @@ function estadoProveedor(p) {
   if (typeof d.precio === 'number') {
     partes.push(`precio ${soles(d.precio)}${d.oferta ? ' (en oferta)' : ''}`);
     if (d.precio <= p.precio) alertas.push(`En el proveedor cuesta ${soles(d.precio)}, igual o menos que tu precio: la tienda lo muestra como "No disponible" hasta que lo ajustes.`);
-    else if (typeof p.precioTienda === 'number' && Math.abs(d.precio - p.precioTienda) >= 1) alertas.push(`El precio en tienda cambió: ahora es ${soles(d.precio)} (aquí dice ${soles(p.precioTienda)}).`);
+    else {
+      const oficial = (est.privados.get(p.id) || {}).precioOficial;
+      if (typeof oficial === 'number' && Math.abs(d.precio - oficial) >= 1) alertas.push(`El precio en el proveedor cambió: ahora es ${soles(d.precio)} (tenías anotado ${soles(oficial)}).`);
+    }
   }
   if (Number.isFinite(fecha)) partes.push(`revisado ${hace(fecha)}`);
   return h('div', null,
@@ -709,7 +712,7 @@ async function guardarProducto(e) {
     nombre: $('ed-nombre').value,
     marca: $('ed-marca').value,
     precio: $('ed-precio').value,
-    precioTienda: $('ed-precio-tienda').value.trim(),
+    precioTienda: '', // el precio de tienda ya no se guarda ni se muestra
     imagenes: est.fotos,
     tallas: $('ed-tallas').value.split('\n'),
     detalles: $('ed-detalles').value.split('\n'),
@@ -790,15 +793,23 @@ async function importarCatalogo() {
   const candidatos = (Array.isArray(catalogo.productos) ? catalogo.productos : [])
     .filter((x) => x && idValido(x.id) && !porId.has(x.id));
   // Cambios a modelos que ya están: solo tallas, precios y visibilidad.
-  const cambios = (Array.isArray(catalogo.actualizar) ? catalogo.actualizar : [])
+  let cambios = (Array.isArray(catalogo.actualizar) ? catalogo.actualizar : [])
     .filter((x) => x && idValido(x.id) && porId.has(x.id));
+  // "quitarPrecioTienda": borra el precio de tienda de TODOS los productos.
+  const quitarPrecio = catalogo.quitarPrecioTienda === true;
+  if (quitarPrecio) {
+    const yaListados = new Set(cambios.map((c) => c.id));
+    for (const x of est.productos) {
+      if (typeof x.precioTienda === 'number' && !yaListados.has(x.id)) cambios.push({ id: x.id });
+    }
+  }
   if (!candidatos.length && !cambios.length) {
     avisar('No hay nada nuevo: todos los productos del archivo ya están cargados.');
     return;
   }
   const partes = [];
   if (candidatos.length) partes.push(`se agregarán ${candidatos.length} productos nuevos`);
-  if (cambios.length) partes.push(`se actualizarán ${cambios.length} existentes (tallas, precios y visibilidad)`);
+  if (cambios.length) partes.push(`se actualizarán ${cambios.length} existentes (tallas, precios y visibilidad${quitarPrecio ? '; se quita el precio de tienda' : ''})`);
   if (!(await confirmar(`Con este archivo ${partes.join(' y ')}. ¿Continuar?`, 'Sí, continuar'))) return;
 
   const lote = writeBatch(db);
@@ -830,7 +841,7 @@ async function importarCatalogo() {
       nombre: actual.nombre,
       marca: actual.marca,
       precio: 'precio' in c ? c.precio : actual.precio,
-      precioTienda: 'precioTienda' in c ? c.precioTienda : actual.precioTienda,
+      precioTienda: quitarPrecio ? null : ('precioTienda' in c ? c.precioTienda : actual.precioTienda),
       imagenes: actual.imagenes,
       tallas: Array.isArray(c.tallas) ? c.tallas : actual.tallas,
       detalles: actual.detalles || [],
@@ -844,9 +855,14 @@ async function importarCatalogo() {
       fallidos.push(`${c.id}: ${error}`);
       continue;
     }
-    const cambio = { tallas: datos.tallas, precio: datos.precio, activo: datos.activo, actualizado: serverTimestamp() };
-    if ('precioTienda' in datos) cambio.precioTienda = datos.precioTienda;
-    lote.update(doc(db, 'productos', c.id), cambio);
+    if (quitarPrecio && typeof actual.precioTienda === 'number') {
+      // Se reescribe el documento completo, ya sin el precio de tienda.
+      lote.set(doc(db, 'productos', c.id), { ...datos, creado: actual.creado || serverTimestamp(), actualizado: serverTimestamp() });
+    } else {
+      const cambio = { tallas: datos.tallas, precio: datos.precio, activo: datos.activo, actualizado: serverTimestamp() };
+      if ('precioTienda' in datos) cambio.precioTienda = datos.precioTienda;
+      lote.update(doc(db, 'productos', c.id), cambio);
+    }
     if (typeof c.fvColor === 'string') lote.set(doc(db, 'productosPrivado', c.id), { fvColor: limpiar(c.fvColor, 40) }, { merge: true });
     actualizados += 1;
   }
