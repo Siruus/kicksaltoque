@@ -1,0 +1,39 @@
+name: Disponibilidad de tallas
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # cada 30 minutos
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: disponibilidad
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: true
+
+      - name: Revisar tallas y precios
+        run: node scripts/disponibilidad.mjs
+        env:
+          FV_MAPA: ${{ secrets.FV_MAPA }}
+
+      - name: Publicar cambios
+        run: |
+          if git diff --quiet -- disponibilidad.json && git ls-files --error-unmatch disponibilidad.json >/dev/null 2>&1; then
+            echo "Nada que publicar."
+            exit 0
+          fi
+          git config user.name "kat-disponibilidad"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add disponibilidad.json
+          git commit -m "Disponibilidad de tallas actualizada"
+          git push
