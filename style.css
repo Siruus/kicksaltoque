@@ -874,8 +874,11 @@ form > .campo-error, #pe-error { padding: 10px 12px; margin: 4px 0 14px; backgro
   @keyframes subir { from { opacity: .4; transform: translateY(40px); } }
   .dialogo-gracias { display: none; }
   .dialogo-gracias[open] { display: flex; flex-direction: column; justify-content: center; }
-  .producto { grid-template-columns: 1fr; gap: 18px; }
-  .dialogo-producto { padding: 0 0 28px; }
+  /* minmax(0, 1fr): sin esto la tira de miniaturas ensancha la columna y el
+     detalle queda más ancho que la pantalla del celular */
+  .producto { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .producto > * { min-width: 0; }
+  .dialogo-producto { padding: 0 0 28px; overflow-x: hidden; }
   .dialogo-producto .galeria-visor { border-radius: 0; }
   .dialogo-producto .galeria-miniaturas { padding-left: 16px; padding-right: 16px; }
   .producto-info { padding: 0 16px; }
