@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel — Kicks al Toque</title>
+  <meta name="theme-color" content="#0E0E10">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body class="panel">
+  <header class="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a class="marca" href="index.html" aria-label="Ir a la tienda">
+        <img src="img/kat-firma-dorada.png" alt="" width="520" height="136">
+        <span class="marca-nombre">Panel</span>
+      </a>
+      <div class="panel-sesion" id="panel-sesion" hidden>
+        <span id="panel-correo"></span>
+        <a class="btn btn-cuenta" href="index.html">Ver tienda</a>
+        <button type="button" class="btn btn-cuenta" id="btn-salir">Cerrar sesión</button>
+      </div>
+    </div>
+    <nav class="contenedor panel-pestanas" id="panel-pestanas" aria-label="Secciones del panel" hidden>
+      <a href="#pedidos" data-vista="pedidos">Pedidos <span class="insignia" id="insignia-pedidos" hidden></span></a>
+      <a href="#productos" data-vista="productos">Productos</a>
+      <a href="#opiniones" data-vista="opiniones">Opiniones <span class="insignia" id="insignia-opiniones" hidden></span></a>
+      <a href="#seguridad" data-vista="seguridad">Seguridad</a>
+    </nav>
+  </header>
+
+  <main class="contenedor panel-cuerpo">
+    <p class="panel-cargando" id="vista-cargando">Comprobando tu sesión…</p>
+
+    <!-- ============ Ingreso ============ -->
+    <section class="panel-caja" id="vista-ingreso" hidden>
+      <h1 class="panel-titulo">Ingresar al panel</h1>
+      <p class="dialogo-intro">Solo para la cuenta administradora de Kicks al Toque.</p>
+      <form id="form-ingreso" novalidate>
+        <div class="campo">
+          <label for="ad-correo">Correo</label>
+          <input type="email" id="ad-correo" autocomplete="username" inputmode="email" maxlength="120" required>
+        </div>
+        <div class="campo">
+          <label for="ad-clave">Contraseña</label>
+          <input type="password" id="ad-clave" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <p class="campo-error" id="ad-error" role="alert" hidden></p>
+        <p class="campo-ok" id="ad-ok" role="status" hidden></p>
+        <button type="submit" class="btn btn-negro btn-grande">Ingresar</button>
+        <button type="button" class="btn-enlace" id="btn-ad-olvide">Olvidé mi contraseña</button>
+      </form>
+    </section>
+
+    <!-- ============ Cuenta sin permiso de administrador ============ -->
+    <section class="panel-caja panel-caja-ancha" id="vista-sin-permiso" hidden>
+      <h1 class="panel-titulo">Falta activar esta cuenta como administradora</h1>
+      <p class="dialogo-intro">Por seguridad, ninguna cuenta puede volverse administradora desde la página. Se hace una sola vez desde la consola de Firebase:</p>
+      <p class="campo-error" id="sp-reglas" hidden>Parece que las reglas nuevas todavía no están publicadas. Publícalas primero (paso 1 del archivo LEEME.md) y luego sigue estos pasos.</p>
+      <ol class="lista-pasos">
+        <li>Abre la <a id="sp-consola" target="_blank" rel="noopener noreferrer">consola de Firebase, sección Firestore</a>.</li>
+        <li>Pulsa <strong>Iniciar colección</strong> y escribe como ID de la colección: <code>admins</code></li>
+        <li>Como <strong>ID del documento</strong> pega este código (el identificador de tu cuenta):
+          <span class="uid-fila"><code id="sp-uid"></code> <button type="button" class="btn btn-linea btn-chico" id="btn-copiar-uid">Copiar</button></span>
+        </li>
+        <li>Agrega un campo llamado <code>rol</code>, de tipo texto, con el valor <code>admin</code>, y guarda.</li>
+        <li>Vuelve aquí y pulsa <strong>Comprobar de nuevo</strong>.</li>
+      </ol>
+      <div class="fila-botones">
+        <button type="button" class="btn btn-linea" id="btn-sp-salir">Cerrar sesión</button>
+        <button type="button" class="btn btn-negro" id="btn-sp-comprobar">Comprobar de nuevo</button>
+      </div>
+    </section>
+
+    <!-- ============ Pedidos ============ -->
+    <section id="vista-pedidos" hidden>
+      <div class="panel-barra">
+        <h1 class="panel-titulo">Pedidos</h1>
+        <div class="panel-acciones">
+          <label class="interruptor"><input type="checkbox" id="chk-sonido" checked><span>Sonido al llegar un pedido</span></label>
+          <button type="button" class="btn btn-linea btn-chico" id="btn-avisos-escritorio">Activar avisos de escritorio</button>
+          <button type="button" class="btn btn-linea btn-chico" id="btn-exportar">Descargar para Excel</button>
+        </div>
+      </div>
+      <p class="panel-vivo" id="pedidos-vivo" role="status"></p>
+      <div class="filtros" id="pedidos-filtros" role="group" aria-label="Filtrar pedidos por estado"></div>
+      <div id="pedidos-lista" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Productos ============ -->
+    <section id="vista-productos" hidden>
+      <div class="panel-barra">
+        <h1 class="panel-titulo">Productos</h1>
+        <div class="panel-acciones">
+          <button type="button" class="btn btn-linea btn-chico" id="btn-importar">Importar catálogo inicial</button>
+          <button type="button" class="btn btn-oro" id="btn-nuevo-producto">Nuevo producto</button>
+        </div>
+      </div>
+      <p class="panel-vivo" id="productos-resumen"></p>
+      <div id="productos-lista"></div>
+    </section>
+
+    <!-- ============ Opiniones ============ -->
+    <section id="vista-opiniones" hidden>
+      <div class="panel-barra">
+        <h1 class="panel-titulo">Opiniones</h1>
+      </div>
+      <p class="panel-vivo">Las opiniones nuevas quedan pendientes hasta que las apruebes. Solo puedes aprobarlas u ocultarlas: el texto es del cliente.</p>
+      <div id="opiniones-lista"></div>
+    </section>
+
+    <!-- ============ Seguridad ============ -->
+    <section id="vista-seguridad" hidden>
+      <div class="panel-barra">
+        <h1 class="panel-titulo">Seguridad</h1>
+        <div class="panel-acciones">
+          <button type="button" class="btn btn-negro" id="btn-diagnostico">Probar la seguridad ahora</button>
+        </div>
+      </div>
+      <p class="panel-vivo">Esta prueba intenta, sin iniciar sesión, leer y escribir datos que deben estar protegidos. Todo intento debe ser rechazado.</p>
+      <div id="diagnostico-resultado"></div>
+
+      <h2 class="panel-subtitulo">Ajustes pendientes en las consolas de Google</h2>
+      <p class="panel-vivo">Estos ajustes no se pueden hacer desde la página. Tómalos como lista de control.</p>
+      <ul class="lista-control" id="lista-control"></ul>
+    </section>
+  </main>
+
+  <!-- ============ Editor de producto ============ -->
+  <dialog class="dialogo dialogo-editor" id="dlg-editor" aria-labelledby="editor-titulo">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 class="dialogo-titulo" id="editor-titulo">Nuevo producto</h2>
+    <form id="form-producto" novalidate>
+      <div class="editor-columnas">
+        <div>
+          <div class="campo">
+            <label for="ed-nombre">Nombre del modelo</label>
+            <input type="text" id="ed-nombre" maxlength="120" placeholder='Ej. Air Jordan 4 Retro "Tour Yellow"' required>
+          </div>
+          <div class="campos-2">
+            <div class="campo">
+              <label for="ed-marca">Marca</label>
+              <input type="text" id="ed-marca" maxlength="40" list="ed-marcas" placeholder="Ej. Jordan" required>
+              <datalist id="ed-marcas"></datalist>
+            </div>
+            <div class="campo">
+              <label for="ed-orden">Posición en el catálogo</label>
+              <input type="number" id="ed-orden" min="1" max="9999" step="1" placeholder="1 = primero">
+            </div>
+          </div>
+          <div class="campos-2">
+            <div class="campo">
+              <label for="ed-precio">Tu precio de venta (S/)</label>
+              <input type="number" id="ed-precio" min="1" max="100000" step="0.01" inputmode="decimal" required>
+            </div>
+            <div class="campo">
+              <label for="ed-precio-tienda">Precio en tienda (S/) <span class="opcional">(opcional)</span></label>
+              <input type="number" id="ed-precio-tienda" min="1" max="100000" step="0.01" inputmode="decimal" aria-describedby="ed-precio-ayuda">
+            </div>
+          </div>
+          <p class="campo-ayuda" id="ed-precio-ayuda">Si llenas el precio en tienda, se muestra tachado junto al tuyo con el ahorro. Mantenlo al día: debe ser el precio real y vigente.</p>
+
+          <div class="campo">
+            <label for="ed-descripcion">Descripción</label>
+            <textarea id="ed-descripcion" rows="4" maxlength="3000" placeholder="Qué modelo es, colores, qué lo hace especial."></textarea>
+          </div>
+          <div class="campo">
+            <label for="ed-detalles">Detalles <span class="opcional">(uno por línea, con dos puntos)</span></label>
+            <textarea id="ed-detalles" rows="4" placeholder="Color: Blanco y amarillo&#10;Género: Hombre&#10;Material: Cuero"></textarea>
+          </div>
+        </div>
+
+        <div>
+          <fieldset class="editor-fotos">
+            <legend>Fotos <span class="opcional">(la primera es la principal; el cliente las pasa de izquierda a derecha)</span></legend>
+            <div id="ed-fotos"></div>
+            <button type="button" class="btn btn-linea btn-chico" id="btn-agregar-foto">Agregar otra foto</button>
+            <p class="campo-ayuda">Pega la dirección de cada foto (debe empezar con https://). También sirve un archivo de la carpeta del sitio, por ejemplo <code>img/mi-foto.jpg</code>.</p>
+          </fieldset>
+
+          <div class="campo">
+            <label for="ed-tallas">Tallas disponibles <span class="opcional">(una por línea)</span></label>
+            <textarea id="ed-tallas" rows="5" placeholder="US 8 · EU 41&#10;US 8.5 · EU 42&#10;US 9 · EU 42.5" aria-describedby="ed-tallas-ayuda"></textarea>
+            <p class="campo-ayuda" id="ed-tallas-ayuda">Solo las tallas que hoy puedes conseguir. Si una se agota, bórrala de esta lista y guarda.</p>
+          </div>
+
+          <div class="editor-casillas">
+            <label class="casilla"><input type="checkbox" id="ed-activo" checked><span><strong>Visible en la tienda</strong></span></label>
+            <label class="casilla"><input type="checkbox" id="ed-destacado"><span><strong>Destacado</strong> (aparece en el carrusel de inicio)</span></label>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="grupo">
+        <legend>Solo para ti <span class="opcional">(el cliente nunca ve esto)</span></legend>
+        <div class="campos-2">
+          <div class="campo">
+            <label for="ed-proveedor">Enlace del proveedor</label>
+            <input type="url" id="ed-proveedor" maxlength="600" placeholder="https://…">
+          </div>
+          <div class="campo">
+            <label for="ed-nota">Nota interna</label>
+            <input type="text" id="ed-nota" maxlength="500" placeholder="Ej. solo retiro en tienda">
+          </div>
+        </div>
+      </fieldset>
+
+      <p class="campo-error" id="ed-error" role="alert" hidden></p>
+      <div class="fila-botones">
+        <button type="button" class="btn btn-linea" data-cerrar>Cancelar</button>
+        <button type="submit" class="btn btn-oro" id="btn-guardar-producto">Guardar producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="archivo-catalogo" accept="application/json,.json" hidden>
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+</body>
+</html>

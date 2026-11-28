@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://*.googleapis.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Kicks al Toque — Zapatillas originales a menor precio</title>
+  <meta name="description" content="Zapatillas 100% originales de Jordan, Nike, adidas Originals, Asics, On y Salomon, más baratas que en tienda. Haz tu pedido y un asesor te contacta al toque.">
+  <meta name="theme-color" content="#0E0E10">
+  <meta property="og:title" content="Kicks al Toque — Zapatillas originales a menor precio">
+  <meta property="og:description" content="Jordan, Nike, adidas Originals y más. Originales con boleta, más baratas que en tienda.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
+  <link rel="apple-touch-icon" href="img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="saltar" href="#catalogo">Saltar al catálogo</a>
+
+  <header class="cabecera">
+    <div class="contenedor cabecera-fila">
+      <a class="marca" href="#inicio" aria-label="Kicks al Toque, inicio">
+        <img src="img/kat-firma-dorada.png" alt="" width="520" height="136">
+        <span class="marca-nombre">Kicks al Toque</span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#opiniones">Opiniones</a>
+      </nav>
+      <div class="cuenta">
+        <button type="button" class="btn btn-cuenta" id="btn-cuenta" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0"/></svg>
+          <span id="btn-cuenta-texto">Ingresar</span>
+        </button>
+        <div class="cuenta-menu" id="cuenta-menu" hidden>
+          <p class="cuenta-correo" id="cuenta-correo"></p>
+          <button type="button" id="btn-mis-pedidos">Mis pedidos</button>
+          <button type="button" id="btn-salir">Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <h1 class="solo-lectores">Kicks al Toque: zapatillas originales a menor precio</h1>
+    <!-- Carrusel de modelos destacados -->
+    <section class="destacados" id="destacados" aria-roledescription="carrusel" aria-label="Modelos destacados" hidden>
+      <div class="contenedor destacados-marco">
+        <div class="destacados-visor" id="destacados-visor" tabindex="0" aria-label="Modelos destacados. Usa las flechas izquierda y derecha para cambiar.">
+          <ul class="destacados-pista" id="destacados-pista"></ul>
+        </div>
+        <div class="destacados-controles">
+          <button type="button" class="btn-flecha" id="destacado-anterior" aria-label="Modelo anterior">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <p class="destacados-cuenta" id="destacados-cuenta" aria-live="polite"></p>
+          <button type="button" class="btn-flecha" id="destacado-siguiente" aria-label="Modelo siguiente">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Por qué comprar aquí -->
+    <section class="garantias" aria-label="Por qué comprar en Kicks al Toque">
+      <div class="contenedor garantias-fila">
+        <div class="garantia">
+          <h2>100% originales</h2>
+          <p>Cada par se compra en tienda oficial y te llega con su boleta.</p>
+        </div>
+        <div class="garantia">
+          <h2>Pagas menos que en tienda</h2>
+          <p>Cada modelo está por debajo de su precio oficial.</p>
+        </div>
+        <div class="garantia">
+          <h2>Pagas cuando tu talla está confirmada</h2>
+          <p>Primero verificamos el stock; recién ahí pagas con Yape, Plin o transferencia.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo -->
+    <section class="seccion" id="catalogo" aria-labelledby="catalogo-titulo">
+      <div class="contenedor">
+        <div class="seccion-cabeza">
+          <h2 class="seccion-titulo" id="catalogo-titulo">Catálogo</h2>
+          <label class="orden">
+            <span>Ordenar</span>
+            <select id="orden">
+              <option value="destacados">Destacados primero</option>
+              <option value="menor">Menor precio</option>
+              <option value="mayor">Mayor precio</option>
+            </select>
+          </label>
+        </div>
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por marca"></div>
+        <div class="grilla" id="grilla" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="seccion seccion-oscura" id="como-funciona" aria-labelledby="como-titulo">
+      <div class="contenedor">
+        <h2 class="seccion-titulo" id="como-titulo">Cómo funciona</h2>
+        <ol class="pasos">
+          <li>
+            <h3>Elige tu modelo y tu talla</h3>
+            <p>Entra al modelo que te gusta, marca tu talla y haz tu pedido. No pagas nada todavía.</p>
+          </li>
+          <li>
+            <h3>Te contactamos al toque</h3>
+            <p>Un asesor te escribe o te llama para confirmar que tu talla sigue disponible.</p>
+          </li>
+          <li>
+            <h3>Pagas con Yape, Plin o transferencia</h3>
+            <p>Solo cuando el stock de tu talla está confirmado.</p>
+          </li>
+          <li>
+            <h3>Recibes tu par con boleta</h3>
+            <p>Original y nuevo, en la dirección que nos indiques.</p>
+          </li>
+        </ol>
+        <p class="pasos-nota">Cambios y devoluciones hasta 7 días después de la entrega. Tu asesor te explica las condiciones.</p>
+      </div>
+    </section>
+
+    <!-- Opiniones -->
+    <section class="seccion" id="opiniones" aria-labelledby="opiniones-titulo">
+      <div class="contenedor opiniones-marco">
+        <div class="opiniones-resumen">
+          <h2 class="seccion-titulo" id="opiniones-titulo">Opiniones</h2>
+          <div id="opiniones-promedio"></div>
+          <button type="button" class="btn btn-negro" id="btn-opinar">Escribir una opinión</button>
+          <p class="opiniones-mia" id="opiniones-mia" hidden></p>
+        </div>
+        <div class="opiniones-lista" id="opiniones-lista" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie-fila">
+      <div class="pie-marca">
+        <img src="img/kat-firma-dorada.png" alt="Kicks al Toque" width="520" height="136" loading="lazy">
+        <p>Zapatillas originales, al toque.</p>
+      </div>
+      <nav class="pie-redes" aria-label="Redes sociales">
+        <h2>Síguenos</h2>
+        <a href="https://www.tiktok.com/@kicksaltoque" target="_blank" rel="noopener noreferrer">TikTok <span>@kicksaltoque</span></a>
+        <a href="https://www.instagram.com/kicksaltoque/" target="_blank" rel="noopener noreferrer">Instagram <span>@kicksaltoque</span></a>
+        <a href="https://www.facebook.com/profile.php?id=61596244786614" target="_blank" rel="noopener noreferrer">Facebook <span>Kicks al Toque</span></a>
+      </nav>
+      <nav class="pie-enlaces" aria-label="Información">
+        <h2>Información</h2>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="privacidad.html">Aviso de privacidad</a>
+      </nav>
+    </div>
+    <div class="contenedor pie-legal">
+      <p>© 2026 Kicks al Toque. Tienda independiente: las marcas y modelos mencionados pertenecen a sus respectivos titulares.</p>
+    </div>
+  </footer>
+
+  <!-- ============ Detalle de producto ============ -->
+  <dialog class="dialogo dialogo-producto" id="dlg-producto" aria-labelledby="prod-nombre">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="producto">
+      <div class="galeria" aria-roledescription="carrusel" aria-label="Fotos del modelo">
+        <div class="galeria-visor" id="galeria-visor" tabindex="0" aria-label="Fotos del modelo. Usa las flechas izquierda y derecha para cambiar.">
+          <img id="galeria-foto" alt="" width="1200" height="1200" referrerpolicy="no-referrer">
+          <button type="button" class="btn-flecha galeria-anterior" id="galeria-anterior" aria-label="Foto anterior">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="btn-flecha galeria-siguiente" id="galeria-siguiente" aria-label="Foto siguiente">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <p class="galeria-cuenta" id="galeria-cuenta" aria-live="polite"></p>
+        </div>
+        <div class="galeria-miniaturas" id="galeria-miniaturas"></div>
+      </div>
+      <div class="producto-info">
+        <p class="producto-marca" id="prod-marca"></p>
+        <h2 class="producto-nombre" id="prod-nombre"></h2>
+        <div class="precio-bloque" id="prod-precio"></div>
+
+        <fieldset class="tallas" id="prod-tallas-campo">
+          <legend>Elige tu talla</legend>
+          <div class="tallas-lista" id="prod-tallas"></div>
+          <p class="campo-error" id="prod-talla-error" role="alert" hidden>Elige tu talla para continuar.</p>
+        </fieldset>
+
+        <button type="button" class="btn btn-oro btn-grande" id="btn-ordenar">Ordenar</button>
+        <p class="producto-nota">No pagas ahora. Un asesor confirma el stock de tu talla y coordina contigo el pago y la entrega.</p>
+
+        <div class="producto-descripcion" id="prod-descripcion"></div>
+        <dl class="producto-detalles" id="prod-detalles"></dl>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ Cuenta: ingresar, crear, recuperar ============ -->
+  <dialog class="dialogo dialogo-chico" id="dlg-cuenta" aria-labelledby="cuenta-titulo">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 class="dialogo-titulo" id="cuenta-titulo">Tu cuenta</h2>
+    <p class="dialogo-intro" id="cuenta-intro" hidden></p>
+
+    <div class="pestanas" role="tablist" aria-label="Opciones de cuenta">
+      <button type="button" role="tab" id="tab-ingresar" aria-controls="panel-ingresar" aria-selected="true">Ingresar</button>
+      <button type="button" role="tab" id="tab-crear" aria-controls="panel-crear" aria-selected="false">Crear cuenta</button>
+    </div>
+
+    <form id="panel-ingresar" role="tabpanel" aria-labelledby="tab-ingresar" novalidate>
+      <div class="campo">
+        <label for="in-correo">Correo</label>
+        <input type="email" id="in-correo" autocomplete="email" inputmode="email" maxlength="120" required>
+      </div>
+      <div class="campo">
+        <label for="in-clave">Contraseña</label>
+        <div class="campo-clave">
+          <input type="password" id="in-clave" autocomplete="current-password" maxlength="128" required>
+          <button type="button" class="btn-ver" data-ver="in-clave" aria-pressed="false">Ver</button>
+        </div>
+      </div>
+      <p class="campo-error" id="in-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-negro btn-grande">Ingresar</button>
+      <button type="button" class="btn-enlace" id="btn-olvide">¿Olvidaste tu contraseña?</button>
+    </form>
+
+    <form id="panel-crear" role="tabpanel" aria-labelledby="tab-crear" novalidate hidden>
+      <div class="campo">
+        <label for="cr-nombre">Nombre y apellido</label>
+        <input type="text" id="cr-nombre" autocomplete="name" maxlength="80" required>
+      </div>
+      <div class="campo">
+        <label for="cr-celular">Celular</label>
+        <div class="campo-prefijo">
+          <span aria-hidden="true">+51</span>
+          <input type="tel" id="cr-celular" autocomplete="tel-national" inputmode="numeric" maxlength="15" placeholder="987 654 321" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="cr-correo">Correo</label>
+        <input type="email" id="cr-correo" autocomplete="email" inputmode="email" maxlength="120" required>
+      </div>
+      <div class="campo">
+        <label for="cr-clave">Contraseña</label>
+        <div class="campo-clave">
+          <input type="password" id="cr-clave" autocomplete="new-password" maxlength="128" aria-describedby="cr-clave-ayuda" required>
+          <button type="button" class="btn-ver" data-ver="cr-clave" aria-pressed="false">Ver</button>
+        </div>
+        <p class="campo-ayuda" id="cr-clave-ayuda">Mínimo 8 caracteres, con letras y números.</p>
+      </div>
+      <label class="casilla">
+        <input type="checkbox" id="cr-acepto" required>
+        <span>Acepto el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y que me contacten por mi pedido.</span>
+      </label>
+      <p class="campo-error" id="cr-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-negro btn-grande">Crear cuenta</button>
+    </form>
+
+    <form id="panel-recuperar" novalidate hidden>
+      <p class="dialogo-intro">Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <div class="campo">
+        <label for="re-correo">Correo</label>
+        <input type="email" id="re-correo" autocomplete="email" inputmode="email" maxlength="120" required>
+      </div>
+      <p class="campo-error" id="re-error" role="alert" hidden></p>
+      <p class="campo-ok" id="re-ok" role="status" hidden></p>
+      <button type="submit" class="btn btn-negro btn-grande">Enviar enlace</button>
+      <button type="button" class="btn-enlace" id="btn-volver-ingresar">Volver a ingresar</button>
+    </form>
+  </dialog>
+
+  <!-- ============ Formulario de pedido ============ -->
+  <dialog class="dialogo dialogo-pedido" id="dlg-pedido" aria-labelledby="pedido-titulo">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 class="dialogo-titulo" id="pedido-titulo">Tu pedido</h2>
+    <div class="pedido-resumen" id="pedido-resumen"></div>
+
+    <form id="form-pedido" novalidate>
+      <fieldset class="grupo">
+        <legend>Contacto</legend>
+        <div class="campo">
+          <label for="pe-nombre">Nombre y apellido</label>
+          <input type="text" id="pe-nombre" autocomplete="name" maxlength="80" required>
+          <p class="campo-error" data-error="pe-nombre" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="pe-celular">Celular</label>
+          <div class="campo-prefijo">
+            <span aria-hidden="true">+51</span>
+            <input type="tel" id="pe-celular" autocomplete="tel-national" inputmode="numeric" maxlength="15" required>
+          </div>
+          <p class="campo-error" data-error="pe-celular" hidden></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="grupo">
+        <legend>Entrega</legend>
+        <div class="campos-3">
+          <div class="campo">
+            <label for="pe-departamento">Departamento</label>
+            <select id="pe-departamento" autocomplete="address-level1" required><option value="">Elige</option></select>
+            <p class="campo-error" data-error="pe-departamento" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="pe-provincia">Provincia</label>
+            <select id="pe-provincia" autocomplete="address-level2" required disabled><option value="">Elige</option></select>
+            <p class="campo-error" data-error="pe-provincia" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="pe-distrito">Distrito</label>
+            <select id="pe-distrito" autocomplete="address-level3" required disabled><option value="">Elige</option></select>
+            <p class="campo-error" data-error="pe-distrito" hidden></p>
+          </div>
+        </div>
+        <div class="campo" id="pe-distrito-otro-campo" hidden>
+          <label for="pe-distrito-otro">Escribe tu distrito</label>
+          <input type="text" id="pe-distrito-otro" maxlength="60">
+          <p class="campo-error" data-error="pe-distrito-otro" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="pe-direccion">Dirección</label>
+          <input type="text" id="pe-direccion" autocomplete="street-address" maxlength="200" placeholder="Calle o avenida, número, dpto. o interior" required>
+          <p class="campo-error" data-error="pe-direccion" hidden></p>
+        </div>
+        <div class="campo">
+          <label for="pe-referencia">Referencia <span class="opcional">(opcional)</span></label>
+          <input type="text" id="pe-referencia" maxlength="200" placeholder="Ej. frente al parque, portón negro">
+        </div>
+      </fieldset>
+
+      <div class="campo">
+        <label for="pe-nota">Mensaje para tu asesor <span class="opcional">(opcional)</span></label>
+        <textarea id="pe-nota" rows="2" maxlength="300" placeholder="Ej. prefiero que me escriban por WhatsApp después de las 6 p. m."></textarea>
+      </div>
+
+      <p class="campo-error" id="pe-error" role="alert" hidden></p>
+      <div class="pedido-pie">
+        <p class="pedido-total">Total <strong id="pe-total"></strong></p>
+        <button type="submit" class="btn btn-oro btn-grande" id="btn-realizar">Realizar pedido</button>
+      </div>
+      <p class="producto-nota">Todavía no pagas. Tu asesor confirma el stock y coordina contigo el pago y la entrega.</p>
+    </form>
+  </dialog>
+
+  <!-- ============ Pedido realizado ============ -->
+  <dialog class="dialogo dialogo-chico dialogo-gracias" id="dlg-gracias" aria-labelledby="gracias-titulo">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="62" height="62" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h2 class="dialogo-titulo" id="gracias-titulo">¡Gracias por tu pedido!</h2>
+    <p class="gracias-texto" id="gracias-texto"></p>
+    <p class="gracias-asesor">Un asesor se comunicará contigo lo antes posible.</p>
+    <div class="fila-botones">
+      <button type="button" class="btn btn-linea" id="btn-gracias-pedidos">Ver mis pedidos</button>
+      <button type="button" class="btn btn-negro" id="btn-gracias-seguir">Seguir viendo</button>
+    </div>
+  </dialog>
+
+  <!-- ============ Escribir una opinión ============ -->
+  <dialog class="dialogo dialogo-chico" id="dlg-opinion" aria-labelledby="opinion-titulo">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 class="dialogo-titulo" id="opinion-titulo">Tu opinión</h2>
+    <form id="form-opinion" novalidate>
+      <fieldset class="calificar">
+        <legend>¿Cómo calificas tu experiencia con Kicks al Toque?</legend>
+        <div class="calificar-estrellas" id="calificar-estrellas">
+          <label><input type="radio" name="estrellas" value="1"><span aria-hidden="true">★</span><span class="solo-lectores">1 estrella</span></label>
+          <label><input type="radio" name="estrellas" value="2"><span aria-hidden="true">★</span><span class="solo-lectores">2 estrellas</span></label>
+          <label><input type="radio" name="estrellas" value="3"><span aria-hidden="true">★</span><span class="solo-lectores">3 estrellas</span></label>
+          <label><input type="radio" name="estrellas" value="4"><span aria-hidden="true">★</span><span class="solo-lectores">4 estrellas</span></label>
+          <label><input type="radio" name="estrellas" value="5"><span aria-hidden="true">★</span><span class="solo-lectores">5 estrellas</span></label>
+        </div>
+      </fieldset>
+      <div class="campo">
+        <label for="op-comentario">Cuéntanos cómo te fue <span class="opcional">(opcional)</span></label>
+        <textarea id="op-comentario" rows="4" maxlength="600"></textarea>
+      </div>
+      <p class="campo-ayuda" id="op-firma"></p>
+      <p class="campo-error" id="op-error" role="alert" hidden></p>
+      <button type="submit" class="btn btn-negro btn-grande" id="btn-enviar-opinion">Enviar opinión</button>
+    </form>
+  </dialog>
+
+  <!-- ============ Mis pedidos ============ -->
+  <dialog class="dialogo dialogo-pedido" id="dlg-mis-pedidos" aria-labelledby="mis-pedidos-titulo">
+    <button type="button" class="btn-cerrar" data-cerrar aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h2 class="dialogo-titulo" id="mis-pedidos-titulo">Mis pedidos</h2>
+    <div id="mis-pedidos-lista"></div>
+  </dialog>
+
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="sin-js">Para ver el catálogo y hacer pedidos necesitas activar JavaScript en tu navegador.</p>
+  </noscript>
+</body>
+</html>
