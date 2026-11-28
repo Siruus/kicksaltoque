@@ -13,7 +13,7 @@ import {
   noEnmarcar, h, vaciar, icono, estrellas, limpiar, limpiarParrafos, soles, correoValido, limpiarCorreo, aFecha,
   fechaHora, fechaCorta, ESTADOS, avisar, mensajeError, copiarTexto, confirmar, fotoTamano,
   imagenSegura, enlaceSeguro, primerNombre,
-} from './util.js';
+} from './util.js?v=2';
 
 noEnmarcar();
 

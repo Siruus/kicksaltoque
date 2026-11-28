@@ -10,7 +10,7 @@ import {
   noEnmarcar, h, vaciar, estrellas, limpiar, soles, celular, correoValido, limpiarCorreo, aFecha, fechaCorta,
   primerNombre, nombrePublico, partesTalla, ESTADOS, avisar, mensajeError, cerrarAlClicFuera,
   alDeslizar, fotoTamano, imagenSegura,
-} from './util.js';
+} from './util.js?v=2';
 
 noEnmarcar();
 
