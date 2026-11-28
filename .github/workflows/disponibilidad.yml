@@ -2,7 +2,7 @@ name: Disponibilidad de tallas
 
 on:
   schedule:
-    - cron: '7,37 * * * *'   # cada 30 minutos
+    - cron: '13,43 * * * *'   # cada 30 minutos (minutos 13 y 43)
   workflow_dispatch:
 
 permissions:
