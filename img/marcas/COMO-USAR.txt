@@ -1,0 +1,17 @@
+LOGOS DE MARCAS - Kicks al Toque
+
+Pon aqui el logo de cada marca y el recuadro del filtro lo mostrara
+(en blanco y negro). Si una marca no tiene archivo, se ve la foto de una
+de sus zapatillas.
+
+Nombres de archivo (en minusculas, con guion en vez de espacio):
+  adidas-originals.svg  o  adidas-originals.png
+  asics.svg             o  asics.png
+  jordan.svg            o  jordan.png
+  new-balance.svg       o  new-balance.png
+  nike.svg              o  nike.png
+
+Si agregas otra marca al catalogo, usa su nombre igual:
+  ejemplo "On Running" -> on-running.png
+
+Mejor con fondo transparente (SVG o PNG de unos 400 px de ancho).
