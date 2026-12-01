@@ -1,8 +1,7 @@
 LOGOS DE MARCAS - Kicks al Toque
 
-Pon aqui el logo de cada marca y el recuadro del filtro lo mostrara
-(en blanco y negro). Si una marca no tiene archivo, se ve la foto de una
-de sus zapatillas.
+Pon aqui el logo de cada marca y el recuadro del filtro lo mostrara.
+Si una marca no tiene archivo, se ve la foto de una de sus zapatillas.
 
 Nombres de archivo (en minusculas, con guion en vez de espacio):
   adidas-originals.svg  o  adidas-originals.png
@@ -14,4 +13,11 @@ Nombres de archivo (en minusculas, con guion en vez de espacio):
 Si agregas otra marca al catalogo, usa su nombre igual:
   ejemplo "On Running" -> on-running.png
 
-Mejor con fondo transparente (SVG o PNG de unos 400 px de ancho).
+MODO CLARO Y NOCTURNO: basta UN archivo por marca, con el logo en NEGRO
+(fondo transparente o blanco). La pagina lo adapta sola:
+  - Modo claro: recuadro blanco con el logo en negro.
+  - Modo nocturno: recuadro negro con el logo en blanco.
+No subas una version blanca aparte ni logos a color (se veran en gris).
+
+Tamano recomendado: unos 400 px de ancho (PNG) o SVG.
+Despues de subirlos a GitHub, aparecen en 1 a 3 minutos.
