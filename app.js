@@ -508,8 +508,12 @@ function pintarFiltros() {
       const contenido = logo
         ? h('img', { class: 'mf-logo', src: logo, alt: '', decoding: 'async' })
         : h('img', { src: fotoTamano(m.foto, 240), alt: '', width: 240, height: 240, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
-      return recuadro(m.clave, m.nombre, contenido, m.cantidad, i + 1);
+      const b = recuadro(m.clave, m.nombre, contenido, m.cantidad, i + 1);
+      if (logo) b.classList.add('con-logo');
+      return b;
     }));
+  // Cuando todas las marcas tienen logo, en modo nocturno toda la fila pasa a negro.
+  caja.classList.toggle('solo-logos', marcas.every((m) => logosMarca.get(m.clave)));
   // La entrada escalonada solo la primera vez (al elegir otra marca no se repite).
   if (!ya) {
     caja.dataset.listo = '1';

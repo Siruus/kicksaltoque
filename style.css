@@ -508,6 +508,18 @@ a { color: inherit; }
 /* Logo de marca: en blanco y negro, centrado, con un leve zoom al pasar el mouse */
 .mf-caja img.mf-logo { width: 64%; height: 52%; filter: grayscale(1) contrast(1.15); }
 .mf:hover .mf-caja img.mf-logo { transform: scale(1.1); }
+/* Modo nocturno: el recuadro del logo pasa a negro y el logo se invierte a blanco
+   (basta un solo archivo por marca, negro sobre transparente o sobre blanco). */
+.mf-caja { transition: transform .4s var(--suave), border-color .25s ease, box-shadow .4s var(--suave), background-color .35s ease; }
+.mf-caja img.mf-logo { transition: transform .6s var(--suave), filter .35s ease; }
+:root[data-tema-actual="oscuro"] .mf.con-logo .mf-caja,
+:root[data-tema-actual="oscuro"] .marcas-filtro.solo-logos .mf .mf-caja { background: var(--superficie-2); }
+:root[data-tema-actual="oscuro"] .mf.con-logo .mf-caja img.mf-logo {
+  filter: grayscale(1) invert(1) contrast(1.15); mix-blend-mode: screen;
+}
+:root[data-tema-actual="oscuro"] .mf.con-logo .mf-check,
+:root[data-tema-actual="oscuro"] .marcas-filtro.solo-logos .mf .mf-check { background: #F2F2F3; color: #0E0E10; }
+:root[data-tema-actual="oscuro"] .marcas-filtro.solo-logos .mf-todas i { background: #F2F2F3; }
 .mf:hover .mf-todas i { border-radius: 50%; }
 .mf:hover .mf-todas i:nth-child(1) { transform: translate(-3px, -3px); }
 .mf:hover .mf-todas i:nth-child(2) { transform: translate(3px, -3px); }
