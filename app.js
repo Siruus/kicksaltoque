@@ -429,7 +429,44 @@ function cantidadFiltrosPanel() {
 
 const textoModelos = (n) => (n === 1 ? '1 modelo' : `${n} modelos`);
 
-// Marcas en recuadros (como en las tiendas grandes), con una foto de cada marca.
+// Logos de marca: si existe img/marcas/<marca>.svg o .png (p. ej. nike.png,
+// new-balance.svg, adidas-originals.png), el recuadro muestra el logo; si no,
+// muestra una foto de una zapatilla de esa marca.
+const logosMarca = new Map(); // clave -> url | null (null = no hay archivo)
+const slugMarca = (clave) => clave.normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function probarImagen(url) {
+  return new Promise((listo) => {
+    const img = new Image();
+    img.onload = () => listo(img.naturalWidth > 0 ? url : null);
+    img.onerror = () => listo(null);
+    img.src = url;
+  });
+}
+
+async function buscarLogo(clave) {
+  const slug = slugMarca(clave);
+  if (!slug) return null;
+  for (const ext of ['svg', 'png']) {
+    const url = await probarImagen(`img/marcas/${slug}.${ext}`);
+    if (url) return url;
+  }
+  return null;
+}
+
+function cargarLogos(marcas) {
+  const nuevas = marcas.filter((m) => !logosMarca.has(m.clave));
+  if (!nuevas.length) return;
+  nuevas.forEach((m) => logosMarca.set(m.clave, null));
+  Promise.all(nuevas.map(async (m) => {
+    const url = await buscarLogo(m.clave);
+    logosMarca.set(m.clave, url);
+    return url;
+  })).then((urls) => { if (urls.some(Boolean)) pintarFiltros(); });
+}
+
+// Marcas en recuadros (como en las tiendas grandes), con el logo o una foto de cada marca.
 function pintarFiltros() {
   const marcas = marcasDelCatalogo();
   const caja = $('filtros');
@@ -437,6 +474,7 @@ function pintarFiltros() {
     vaciar(caja);
     return;
   }
+  cargarLogos(marcas);
   if (est.marca !== 'todas' && !marcas.some((m) => m.clave === est.marca)) est.marca = 'todas';
   const elegir = (valor) => {
     if (est.marca === valor) return;
@@ -465,9 +503,13 @@ function pintarFiltros() {
   const ya = caja.dataset.listo === '1';
   vaciar(caja,
     recuadro('todas', 'Todas', iconoTodas, est.productos.length, 0),
-    marcas.map((m, i) => recuadro(m.clave, m.nombre,
-      h('img', { src: fotoTamano(m.foto, 240), alt: '', width: 240, height: 240, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' }),
-      m.cantidad, i + 1)));
+    marcas.map((m, i) => {
+      const logo = logosMarca.get(m.clave);
+      const contenido = logo
+        ? h('img', { class: 'mf-logo', src: logo, alt: '', decoding: 'async' })
+        : h('img', { src: fotoTamano(m.foto, 240), alt: '', width: 240, height: 240, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+      return recuadro(m.clave, m.nombre, contenido, m.cantidad, i + 1);
+    }));
   // La entrada escalonada solo la primera vez (al elegir otra marca no se repite).
   if (!ya) {
     caja.dataset.listo = '1';

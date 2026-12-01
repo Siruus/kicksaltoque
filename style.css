@@ -505,6 +505,9 @@ a { color: inherit; }
 .mf-todas i { width: 20px; height: 20px; border-radius: 6px; background: #0E0E10; transition: transform .45s var(--suave), border-radius .45s var(--suave); }
 .mf:hover .mf-caja { transform: translateY(-5px); border-color: var(--tinta); box-shadow: var(--sombra-tarjeta); }
 .mf:hover .mf-caja img { transform: scale(1.1) rotate(-7deg); }
+/* Logo de marca: en blanco y negro, centrado, con un leve zoom al pasar el mouse */
+.mf-caja img.mf-logo { width: 64%; height: 52%; filter: grayscale(1) contrast(1.15); }
+.mf:hover .mf-caja img.mf-logo { transform: scale(1.1); }
 .mf:hover .mf-todas i { border-radius: 50%; }
 .mf:hover .mf-todas i:nth-child(1) { transform: translate(-3px, -3px); }
 .mf:hover .mf-todas i:nth-child(2) { transform: translate(3px, -3px); }
