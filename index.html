@@ -19,9 +19,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script src="tema.js?v=4"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body>
   <a class="saltar" href="#catalogo">Saltar al catálogo</a>
@@ -80,16 +80,24 @@
       <div class="contenedor">
         <div class="seccion-cabeza">
           <h2 class="seccion-titulo revelar" id="catalogo-titulo">Catálogo</h2>
-          <label class="orden">
-            <span>Ordenar</span>
-            <select id="orden">
-              <option value="destacados">Destacados primero</option>
-              <option value="menor">Menor precio</option>
-              <option value="mayor">Mayor precio</option>
-            </select>
-          </label>
+          <div class="cabeza-acciones">
+            <button type="button" class="btn-filtros" id="btn-filtros" aria-haspopup="dialog" aria-controls="panel-filtros">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+              <span>Filtros</span>
+              <span class="btn-filtros-cuenta" id="filtros-cuenta" hidden>0</span>
+            </button>
+            <label class="orden">
+              <span>Ordenar</span>
+              <select id="orden">
+                <option value="destacados">Destacados primero</option>
+                <option value="menor">Menor precio</option>
+                <option value="mayor">Mayor precio</option>
+              </select>
+            </label>
+          </div>
         </div>
-        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por marca"></div>
+        <div class="marcas-filtro" id="filtros" role="group" aria-label="Filtrar por marca"></div>
+        <div class="filtros-activos" id="filtros-activos" aria-live="polite"></div>
         <div class="grilla" id="grilla" aria-live="polite"></div>
       </div>
     </section>
@@ -176,6 +184,30 @@
       <p>© 2026 Kicks al Toque. Tienda independiente: las marcas y modelos mencionados pertenecen a sus respectivos titulares.</p>
     </div>
   </footer>
+
+  <!-- ============ Panel lateral de filtros ============ -->
+  <dialog class="panel-filtros" id="panel-filtros" aria-labelledby="panel-filtros-titulo">
+    <div class="pf-cabeza">
+      <h2 id="panel-filtros-titulo">Filtros</h2>
+      <button type="button" class="btn-cerrar pf-cerrar" id="panel-cerrar" aria-label="Cerrar filtros">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="pf-cuerpo">
+      <section class="pf-grupo" aria-labelledby="pf-tallas-titulo">
+        <h3 id="pf-tallas-titulo">Talla <small>US · solo tallas disponibles</small></h3>
+        <div class="pf-tallas" id="panel-tallas"></div>
+      </section>
+      <section class="pf-grupo" aria-labelledby="pf-precios-titulo">
+        <h3 id="pf-precios-titulo">Precio</h3>
+        <div class="pf-precios" id="panel-precios"></div>
+      </section>
+    </div>
+    <div class="pf-pie">
+      <button type="button" class="btn btn-linea" id="panel-limpiar">Limpiar</button>
+      <button type="button" class="btn btn-negro" id="panel-ver">Ver modelos</button>
+    </div>
+  </dialog>
 
   <!-- ============ Detalle de producto ============ -->
   <dialog class="dialogo dialogo-producto" id="dlg-producto" aria-labelledby="prod-nombre">
