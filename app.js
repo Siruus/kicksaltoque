@@ -476,17 +476,37 @@ function pintarFiltros() {
   }
   cargarLogos(marcas);
   if (est.marca !== 'todas' && !marcas.some((m) => m.clave === est.marca)) est.marca = 'todas';
+  // Al elegir se actualizan los mismos botones (no se rehace la fila), así el
+  // siguiente toque nunca cae sobre un botón que acaba de reemplazarse.
   const elegir = (valor) => {
     if (est.marca === valor) return;
     est.marca = valor;
-    pintarFiltros();
+    for (const b of caja.querySelectorAll('.mf')) b.setAttribute('aria-pressed', b.dataset.valor === valor ? 'true' : 'false');
     refrescarPanelFiltros();
     pintarGrilla();
+  };
+  // En celular, si la página todavía se desliza al tocar, el navegador usa ese
+  // primer toque solo para frenar y no dispara "click". Un toque corto y sin
+  // arrastre cuenta igual como elección.
+  const conToque = (b, valor) => {
+    let x0 = 0, y0 = 0, t0 = 0;
+    b.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      x0 = t.clientX; y0 = t.clientY; t0 = Date.now();
+    }, { passive: true });
+    b.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      if (!t0 || Date.now() - t0 > 600) return;
+      if (Math.abs(t.clientX - x0) > 10 || Math.abs(t.clientY - y0) > 10) return;
+      t0 = 0;
+      elegir(valor);
+    }, { passive: true });
   };
   const recuadro = (valor, nombre, contenido, cantidad, i) => {
     const b = h('button', {
       type: 'button',
       class: 'mf',
+      dataset: { valor },
       'aria-pressed': est.marca === valor ? 'true' : 'false',
       'aria-label': `${nombre}, ${textoModelos(cantidad)}`,
       onclick: () => elegir(valor),
@@ -497,6 +517,7 @@ function pintarFiltros() {
         icono('M5 12.5l4.5 4.5L19 7.5'))),
     h('span', { class: 'mf-nombre', text: nombre }));
     b.style.setProperty('--i', String(i));
+    conToque(b, valor);
     return b;
   };
   const iconoTodas = h('span', { class: 'mf-todas', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'));

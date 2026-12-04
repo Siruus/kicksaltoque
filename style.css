@@ -503,11 +503,8 @@ a { color: inherit; }
 .mf-check svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .mf-todas { display: grid; grid-template-columns: repeat(2, 20px); gap: 7px; }
 .mf-todas i { width: 20px; height: 20px; border-radius: 6px; background: #0E0E10; transition: transform .45s var(--suave), border-radius .45s var(--suave); }
-.mf:hover .mf-caja { transform: translateY(-5px); border-color: var(--tinta); box-shadow: var(--sombra-tarjeta); }
-.mf:hover .mf-caja img { transform: scale(1.1) rotate(-7deg); }
 /* Logo de marca: en blanco y negro, centrado, con un leve zoom al pasar el mouse */
 .mf-caja img.mf-logo { width: 64%; height: 52%; filter: grayscale(1) contrast(1.15); }
-.mf:hover .mf-caja img.mf-logo { transform: scale(1.1); }
 /* Modo nocturno: el recuadro del logo pasa a negro y el logo se invierte a blanco
    (basta un solo archivo por marca, negro sobre transparente o sobre blanco). */
 .mf-caja { transition: transform .4s var(--suave), border-color .25s ease, box-shadow .4s var(--suave), background-color .35s ease; }
@@ -520,11 +517,17 @@ a { color: inherit; }
 :root[data-tema-actual="oscuro"] .mf.con-logo .mf-check,
 :root[data-tema-actual="oscuro"] .marcas-filtro.solo-logos .mf .mf-check { background: #F2F2F3; color: #0E0E10; }
 :root[data-tema-actual="oscuro"] .marcas-filtro.solo-logos .mf-todas i { background: #F2F2F3; }
-.mf:hover .mf-todas i { border-radius: 50%; }
-.mf:hover .mf-todas i:nth-child(1) { transform: translate(-3px, -3px); }
-.mf:hover .mf-todas i:nth-child(2) { transform: translate(3px, -3px); }
-.mf:hover .mf-todas i:nth-child(3) { transform: translate(-3px, 3px); }
-.mf:hover .mf-todas i:nth-child(4) { transform: translate(3px, 3px); }
+/* Efectos al pasar el mouse: solo con mouse (en celular el "hover" se queda pegado y parece seleccionado) */
+@media (hover: hover) and (pointer: fine) {
+  .mf:hover .mf-caja { transform: translateY(-5px); border-color: var(--tinta); box-shadow: var(--sombra-tarjeta); }
+  .mf:hover .mf-caja img { transform: scale(1.1) rotate(-7deg); }
+  .mf:hover .mf-caja img.mf-logo { transform: scale(1.1); }
+  .mf:hover .mf-todas i { border-radius: 50%; }
+  .mf:hover .mf-todas i:nth-child(1) { transform: translate(-3px, -3px); }
+  .mf:hover .mf-todas i:nth-child(2) { transform: translate(3px, -3px); }
+  .mf:hover .mf-todas i:nth-child(3) { transform: translate(-3px, 3px); }
+  .mf:hover .mf-todas i:nth-child(4) { transform: translate(3px, 3px); }
+}
 .mf:active .mf-caja { transform: scale(.95); }
 .mf[aria-pressed="true"] .mf-caja { border-color: var(--tinta); box-shadow: 0 0 0 1.5px var(--tinta); }
 .mf[aria-pressed="true"] .mf-check { transform: scale(1); }
