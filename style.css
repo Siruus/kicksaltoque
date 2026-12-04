@@ -1,6 +1,6 @@
 /* =====================================================================
    Kicks al Toque — estilos de la tienda
-   Paleta del logo: negro de marca + dorado de la firma.
+   Paleta del logo: negro de marca + gris claro de la firma.
    Dos modos (claro y nocturno). Por defecto sigue al sistema; el botón
    de la cabecera fija uno u otro (atributo data-tema en <html>).
    Las fotos de producto van siempre sobre un lienzo claro.
@@ -9,8 +9,9 @@
 :root {
   --negro: #0E0E10;
   --carbon: #1D1D21;
-  --dorado: #F5C518;
-  --dorado-claro: #FFD84A;
+  --dorado: #DADADF; /* acento gris claro (antes dorado) */
+  --dorado-claro: #EEEEF1;
+  --acento-fuerte: #6E6E75; /* acento sobre fondos claros (modo claro) */
   --blanco: #FFFFFF;
   --verde: #17A558;
   --rojo: #C22B2B;
@@ -27,7 +28,7 @@
   --linea: #E4E4E0;
   --invertido: #0E0E10;
   --invertido-texto: #FFFFFF;
-  --dorado-texto: #9A7000;
+  --dorado-texto: #5E5E65;
   --verde-fondo: #E7F6EE;
   --verde-texto: #0B6B37;
   --rojo-fondo: #FCECEC;
@@ -60,7 +61,8 @@
     --linea: #2A2A31;
     --invertido: #F2F2F3;
     --invertido-texto: #0E0E10;
-    --dorado-texto: #F5C518;
+    --dorado-texto: #DADADF;
+    --acento-fuerte: #DADADF;
     --verde-fondo: #10301F;
     --verde-texto: #6FE0A2;
     --rojo-fondo: #3A1717;
@@ -83,7 +85,8 @@
   --linea: #2A2A31;
   --invertido: #F2F2F3;
   --invertido-texto: #0E0E10;
-  --dorado-texto: #F5C518;
+  --dorado-texto: #DADADF;
+  --acento-fuerte: #DADADF;
   --verde-fondo: #10301F;
   --verde-texto: #6FE0A2;
   --rojo-fondo: #3A1717;
@@ -129,7 +132,7 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 
 :focus-visible {
-  outline: 3px solid var(--dorado);
+  outline: 3px solid var(--acento-fuerte);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -180,8 +183,8 @@ a { color: inherit; }
 .btn-grande { min-height: 54px; width: 100%; font-size: 16px; font-weight: 800; }
 
 .btn-oro { background: var(--dorado); color: var(--negro); }
-.btn-oro:hover { background: var(--dorado-claro); box-shadow: 0 10px 26px rgba(245, 197, 24, .32); }
-/* Brillo que cruza el botón dorado */
+.btn-oro:hover { background: var(--dorado-claro); box-shadow: 0 10px 26px rgba(218, 218, 223, .32); }
+/* Brillo que cruza el botón de acento */
 .btn-oro::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
@@ -265,7 +268,7 @@ a { color: inherit; }
   font-size: 13px; font-weight: 700;
   transition: border-color .2s ease, background-color .2s ease;
 }
-.btn-tema:hover { border-color: var(--dorado); }
+.btn-tema:hover { border-color: var(--acento-fuerte); }
 .tema-perilla {
   position: relative; width: 28px; height: 28px; border-radius: 50%;
   display: grid; place-items: center; background: var(--dorado); color: var(--negro);
@@ -325,7 +328,7 @@ a { color: inherit; }
 .vitrina-slide.activa { opacity: 1; visibility: visible; transition: opacity 1.1s var(--suave), visibility 0s; z-index: 2; }
 .vitrina-slide.saliendo { visibility: visible; z-index: 1; }
 .vitrina-enlace { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; }
-.vitrina-enlace:focus-visible { outline: 3px solid var(--dorado); outline-offset: -6px; border-radius: 0; }
+.vitrina-enlace:focus-visible { outline: 3px solid var(--acento-fuerte); outline-offset: -6px; border-radius: 0; }
 .vitrina-foto, .vitrina-foto img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vitrina-foto { overflow: hidden; }
 .vitrina-foto img {
@@ -417,7 +420,7 @@ a { color: inherit; }
 .seccion-cabeza { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .seccion-titulo { font-size: 32px; font-weight: 800; line-height: 1.2; letter-spacing: -.015em; }
 .seccion-titulo::after {
-  content: ""; display: block; width: 44px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--dorado);
+  content: ""; display: block; width: 44px; height: 3px; margin-top: 10px; border-radius: 3px; background: var(--acento-fuerte);
 }
 
 .orden { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--gris); }
@@ -534,7 +537,7 @@ a { color: inherit; }
 .mf[aria-pressed="true"] .mf-nombre { font-weight: 800; }
 .mf[aria-pressed="true"] .mf-nombre::after { transform: scaleX(1); }
 .mf:focus-visible { outline: none; }
-.mf:focus-visible .mf-caja { outline: 3px solid var(--dorado); outline-offset: 3px; }
+.mf:focus-visible .mf-caja { outline: 3px solid var(--acento-fuerte); outline-offset: 3px; }
 
 /* Filtros activos (etiquetas que se quitan con un toque) */
 .filtros-activos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; margin: 0 0 22px; }
@@ -701,7 +704,7 @@ html.con-panel { overflow: hidden; }
 .seccion-oscura { background: var(--oscura-fondo); color: var(--blanco); position: relative; overflow: hidden; }
 .seccion-oscura::before {
   content: ""; position: absolute; inset: -40% -10% auto auto; width: 620px; height: 620px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 197, 24, .14), transparent 65%); pointer-events: none;
+  background: radial-gradient(circle, rgba(218, 218, 223, .14), transparent 65%); pointer-events: none;
 }
 .seccion-oscura .contenedor { position: relative; }
 .pasos-intro { margin-top: 12px; max-width: 60ch; color: #C9C9CE; }
@@ -716,7 +719,7 @@ html.con-panel { overflow: hidden; }
   background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .09);
   transition: transform .45s var(--suave), border-color .3s ease, background-color .3s ease;
 }
-.pasos li:hover { transform: translateY(-6px); border-color: rgba(245, 197, 24, .5); background: rgba(255, 255, 255, .06); }
+.pasos li:hover { transform: translateY(-6px); border-color: rgba(218, 218, 223, .5); background: rgba(255, 255, 255, .06); }
 .pasos li::before {
   content: counter(paso, decimal-leading-zero);
   display: block; margin-bottom: 16px;
@@ -742,7 +745,7 @@ html.con-panel { overflow: hidden; }
 }
 
 .estrellas { font-size: 20px; letter-spacing: 2px; line-height: 1; white-space: nowrap; }
-.estrellas .llenas { color: var(--dorado); }
+.estrellas .llenas { color: var(--acento-fuerte); }
 .estrellas .vacias { color: var(--linea); }
 
 .opinion { padding: 22px 0; border-top: 1px solid var(--linea); }
@@ -840,7 +843,7 @@ html.con-panel { overflow: hidden; }
 }
 .miniatura img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 .miniatura:hover { border-color: var(--gris-claro); transform: translateY(-2px); }
-.miniatura[aria-current="true"] { border-color: var(--dorado); }
+.miniatura[aria-current="true"] { border-color: var(--acento-fuerte); }
 
 .producto-info { padding: 10px 8px 6px 0; }
 .producto-marca { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); margin-right: 52px; }
@@ -860,9 +863,9 @@ html.con-panel { overflow: hidden; }
 .talla-caja b { font-size: 15px; font-weight: 800; line-height: 1.2; }
 .talla-caja small { font-size: 12px; color: var(--gris); line-height: 1.2; }
 .talla:hover .talla-caja { border-color: var(--tinta); transform: translateY(-2px); }
-.talla input:checked + .talla-caja { background: var(--dorado); border-color: var(--dorado); color: var(--negro); transform: scale(1.04); }
+.talla input:checked + .talla-caja { background: var(--invertido); border-color: var(--invertido); color: var(--invertido-texto); transform: scale(1.04); }
 .talla input:checked + .talla-caja small { color: #3A3000; }
-.talla input:focus-visible + .talla-caja { outline: 3px solid var(--dorado); outline-offset: 3px; }
+.talla input:focus-visible + .talla-caja { outline: 3px solid var(--acento-fuerte); outline-offset: 3px; }
 .tallas-agotado { padding: 14px 16px; border-radius: var(--radio-s); background: var(--superficie-2); font-size: 15px; color: var(--gris); }
 
 #btn-ordenar { margin-top: 20px; }
@@ -888,7 +891,7 @@ html.con-panel { overflow: hidden; }
 }
 .campo textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
 .campo input:hover, .campo select:hover, .campo textarea:hover { border-color: var(--gris-claro); }
-.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--dorado); box-shadow: 0 0 0 4px rgba(245, 197, 24, .2); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: none; border-color: var(--acento-fuerte); box-shadow: 0 0 0 4px rgba(218, 218, 223, .2); }
 .campo [aria-invalid="true"] { border-color: var(--rojo); }
 .campo select:disabled { background: var(--superficie-2); color: var(--gris); }
 ::placeholder { color: #9A9AA0; }
@@ -910,7 +913,7 @@ form > .campo-error, #pe-error { padding: 10px 12px; margin: 4px 0 14px; backgro
 .campo-ok { font-size: 14px; font-weight: 600; color: var(--verde-texto); padding: 10px 12px; margin: 4px 0 14px; background: var(--verde-fondo); border-radius: var(--radio-s); }
 
 .casilla { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin: 4px 0 16px; cursor: pointer; }
-.casilla input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--dorado); }
+.casilla input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--acento-fuerte); }
 
 .pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 20px; background: var(--superficie-2); border-radius: 999px; }
 .pestanas button {
@@ -987,9 +990,9 @@ form > .campo-error, #pe-error { padding: 10px 12px; margin: 4px 0 14px; backgro
 .calificar-estrellas { display: inline-flex; gap: 2px; }
 .calificar-estrellas label { position: relative; cursor: pointer; font-size: 40px; line-height: 1; color: var(--linea); padding: 2px; transition: color .1s ease, transform .15s var(--suave); }
 .calificar-estrellas input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.calificar-estrellas label.activa { color: var(--dorado); }
+.calificar-estrellas label.activa { color: var(--acento-fuerte); }
 .calificar-estrellas label:hover { transform: scale(1.15); }
-.calificar-estrellas label:has(input:focus-visible) { outline: 3px solid var(--dorado); outline-offset: 2px; border-radius: 8px; }
+.calificar-estrellas label:has(input:focus-visible) { outline: 3px solid var(--acento-fuerte); outline-offset: 2px; border-radius: 8px; }
 
 /* ---------------------------------------------------------------------
    Avisos breves
