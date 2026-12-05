@@ -100,6 +100,17 @@ function generoDe(detalles) {
   return '';
 }
 
+// Cómo se les dice en la calle: "nb 9060", "aj1", "af1".
+function apodos(nombre, marca) {
+  const n = sinTildes(nombre);
+  const extra = [];
+  if (sinTildes(marca) === 'new balance') extra.push('nb');
+  const aj = /air jordan (\d+)/.exec(n);
+  if (aj) extra.push(`aj${aj[1]}`, `aj ${aj[1]}`);
+  if (/air force 1\b/.test(n)) extra.push('af1');
+  return extra.join(' ');
+}
+
 function normalizarProducto(id, d) {
   if (!d || typeof d.nombre !== 'string' || !d.nombre.trim()) return null;
   if (typeof d.precio !== 'number' || !Number.isFinite(d.precio) || d.precio <= 0) return null;
@@ -110,6 +121,8 @@ function normalizarProducto(id, d) {
   const color = valorDetalle(detalles, 'Color');
   const genero = generoDe(detalles);
   const creado = aFecha(d.creado);
+  const buscable = sinTildes([d.nombre, marca, color, genero, valorDetalle(detalles, 'C[oó]digo de modelo'),
+    valorDetalle(detalles, 'Material'), apodos(d.nombre, marca)].join(' '));
   return {
     id,
     nombre: d.nombre,
@@ -129,8 +142,8 @@ function normalizarProducto(id, d) {
     color,
     genero,
     // Texto en el que busca el buscador: nombre, marca, color, para quién y código de modelo.
-    buscable: sinTildes([d.nombre, marca, color, genero, valorDetalle(detalles, 'C[oó]digo de modelo'),
-      valorDetalle(detalles, 'Material')].join(' ')),
+    buscable,
+    palabras: buscable.split(/[^a-z0-9]+/).filter(Boolean),
   };
 }
 
@@ -494,9 +507,15 @@ const pasaPrecio = (p) => !est.filtroPrecios.size
   || RANGOS_PRECIO.some((r) => est.filtroPrecios.has(r.id) && p.precio >= r.min && p.precio <= r.max);
 const pasaGenero = (p) => !est.filtroGenero.size || [...est.filtroGenero].some((g) => generoCalza(p.genero, g));
 const pasaFavorito = (p) => !est.soloFavoritos || est.favoritos.has(p.id);
+// Cada palabra buscada debe aparecer. Los números cortos cuentan como palabra entera
+// ("jordan 1" no trae las Jordan 4 por un "1" dentro del código); los largos, como
+// inicio de palabra ("990" encuentra "990v6").
 function pasaBusqueda(p) {
-  const palabras = sinTildes(est.busqueda).split(/\s+/).filter(Boolean);
-  return palabras.every((x) => p.buscable.includes(x));
+  const buscadas = sinTildes(est.busqueda).split(/\s+/).filter(Boolean);
+  return buscadas.every((x) => {
+    if (/^\d+$/.test(x)) return p.palabras.some((w) => (x.length <= 2 ? w === x : w.startsWith(x)));
+    return p.buscable.includes(x);
+  });
 }
 // Lo que no es del panel (marca, búsqueda y favoritos) se aplica siempre.
 const pasaBase = (p) => pasaMarca(p) && pasaBusqueda(p) && pasaFavorito(p);
