@@ -1971,9 +1971,15 @@ function conectar() {
   // Buscador: filtra mientras se escribe (con una pausa corta para no saltar a cada letra)
   const buscar = $('buscar');
   const angosta = window.matchMedia('(max-width: 480px)');
-  const ajustarTextoBuscador = () => { buscar.placeholder = angosta.matches ? 'Buscar modelo o color' : 'Busca por modelo, marca o color'; };
+  const muyAngosta = window.matchMedia('(max-width: 360px)');
+  const ajustarTextoBuscador = () => {
+    if (muyAngosta.matches) buscar.placeholder = 'Buscar modelos';
+    else if (angosta.matches) buscar.placeholder = 'Buscar modelo o color';
+    else buscar.placeholder = 'Busca por modelo, marca o color';
+  };
   ajustarTextoBuscador();
   angosta.addEventListener('change', ajustarTextoBuscador);
+  muyAngosta.addEventListener('change', ajustarTextoBuscador);
   const buscarYa = (texto) => {
     clearTimeout(esperaBusqueda);
     aplicarBusqueda(texto);
