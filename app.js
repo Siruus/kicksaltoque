@@ -9,7 +9,7 @@ import {
 import {
   noEnmarcar, h, vaciar, estrellas, limpiar, soles, celular, correoValido, limpiarCorreo, aFecha, fechaCorta,
   primerNombre, nombrePublico, partesTalla, ESTADOS, avisar, mensajeError, cerrarAlClicFuera,
-  alDeslizar, fotoTamano, imagenSegura,
+  alDeslizar, fotoTamano, imagenSegura, copiarTexto,
 } from './util.js?v=2';
 
 noEnmarcar();
@@ -18,6 +18,28 @@ const $ = (id) => document.getElementById(id);
 const ESPERA_ENTRE_PEDIDOS_MS = 60 * 1000;
 const INSTAGRAM = 'https://www.instagram.com/kicksaltoque/';
 const WHATSAPP = '51948088743';
+const PAGINA = 24; // modelos por tanda en la grilla ("Ver más" muestra la siguiente)
+const CLAVE_FAVORITOS = 'kat-favoritos';
+
+const enlaceWhatsApp = (texto) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto).replace(/'/g, '%27')}`;
+// Dirección pública de la tienda (sirve igual en la web y en pruebas locales).
+const urlTienda = () => new URL('./', window.location.href).href;
+const urlProducto = (p) => `${urlTienda()}#p=${encodeURIComponent(p.id)}`;
+// "Zapatilla Ñandú" -> "zapatilla nandu" (para buscar sin importar tildes ni mayúsculas)
+const sinTildes = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* Favoritos: se guardan solo en este navegador (no hace falta cuenta). */
+function leerFavoritos() {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CLAVE_FAVORITOS) || '[]');
+    return Array.isArray(lista) ? lista.filter((x) => typeof x === 'string' && x.length < 120).slice(0, 300) : [];
+  } catch {
+    return [];
+  }
+}
+function guardarFavoritos() {
+  try { localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify([...est.favoritos])); } catch { /* sin almacenamiento */ }
+}
 
 const est = {
   productos: [],
@@ -26,6 +48,12 @@ const est = {
   marca: 'todas',
   filtroTallas: new Set(),
   filtroPrecios: new Set(),
+  filtroGenero: new Set(),
+  busqueda: '',
+  soloFavoritos: false,
+  favoritos: new Set(leerFavoritos()),
+  lista: [],
+  mostrando: PAGINA,
   orden: 'destacados',
   vitrina: [],
   indice: 0,
@@ -53,26 +81,56 @@ const dlgMisPedidos = $('dlg-mis-pedidos');
 /* =====================================================================
    Catálogo
    ===================================================================== */
+// "Color: Negro" -> "Negro" (detalles del producto, una línea por dato)
+function valorDetalle(detalles, clave) {
+  const patron = new RegExp(`^\\s*${clave}\\s*:\\s*(.+)$`, 'i');
+  for (const linea of detalles) {
+    const m = patron.exec(linea);
+    if (m) return m[1].trim();
+  }
+  return '';
+}
+
+// Para quién es el modelo, según su detalle "Género". Los unisex sirven para ambos.
+function generoDe(detalles) {
+  const g = sinTildes(valorDetalle(detalles, 'G[eé]nero'));
+  if (g.includes('mujer')) return 'mujer';
+  if (g.includes('hombre')) return 'hombre';
+  if (g.includes('unisex')) return 'unisex';
+  return '';
+}
+
 function normalizarProducto(id, d) {
   if (!d || typeof d.nombre !== 'string' || !d.nombre.trim()) return null;
   if (typeof d.precio !== 'number' || !Number.isFinite(d.precio) || d.precio <= 0) return null;
   const imagenes = (Array.isArray(d.imagenes) ? d.imagenes : []).map(imagenSegura).filter(Boolean).slice(0, 12);
   if (!imagenes.length) return null;
+  const detalles = (Array.isArray(d.detalles) ? d.detalles : []).filter((x) => typeof x === 'string').slice(0, 20);
+  const marca = typeof d.marca === 'string' ? d.marca : '';
+  const color = valorDetalle(detalles, 'Color');
+  const genero = generoDe(detalles);
+  const creado = aFecha(d.creado);
   return {
     id,
     nombre: d.nombre,
-    marca: typeof d.marca === 'string' ? d.marca : '',
+    marca,
     precio: d.precio,
     // El precio de tienda ya no se muestra en la página: solo el precio de venta.
     precioTienda: null,
     descripcion: typeof d.descripcion === 'string' ? d.descripcion.slice(0, 3000) : '',
-    detalles: (Array.isArray(d.detalles) ? d.detalles : []).filter((x) => typeof x === 'string').slice(0, 20),
+    detalles,
     imagenes,
     tallas: (Array.isArray(d.tallas) ? d.tallas : []).filter((x) => typeof x === 'string' && x && x.length <= 30).slice(0, 40),
     tallasCatalogo: [],
     noDisponible: false,
     destacado: d.destacado === true,
     orden: typeof d.orden === 'number' ? d.orden : 999,
+    creado: creado ? creado.getTime() : 0,
+    color,
+    genero,
+    // Texto en el que busca el buscador: nombre, marca, color, para quién y código de modelo.
+    buscable: sinTildes([d.nombre, marca, color, genero, valorDetalle(detalles, 'C[oó]digo de modelo'),
+      valorDetalle(detalles, 'Material')].join(' ')),
   };
 }
 
@@ -95,10 +153,18 @@ async function cargarCatalogo() {
     est.porId = new Map(lista.map((p) => [p.id, p]));
     est.cargado = true;
     pintarVitrina(vitrina);
+    const conEnlace = aplicarEnlaceInicial();
     pintarFiltros();
+    pintarPieMarcas();
     pintarPanelFiltros();
     pintarGrilla();
+    pintarContadorFavoritos();
+    publicarDatosEstructurados();
     leerHash();
+    // Si llegó con un enlace a una marca o búsqueda (?marca=jordan), va directo al catálogo.
+    if (conEnlace && !/^#p=/.test(window.location.hash)) {
+      requestAnimationFrame(() => $('catalogo').scrollIntoView({ block: 'start' }));
+    }
   } catch (error) {
     console.error('No se pudo cargar el catálogo:', error);
     vaciar($('grilla'),
@@ -414,17 +480,48 @@ function marcasDelCatalogo() {
   }).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 }
 
+// Para quién: los modelos unisex aparecen tanto en Hombre como en Mujer.
+const GENEROS = [
+  { id: 'hombre', texto: 'Hombre' },
+  { id: 'mujer', texto: 'Mujer' },
+  { id: 'unisex', texto: 'Unisex' },
+];
+const generoCalza = (g, elegido) => g === elegido || (g === 'unisex' && elegido !== 'unisex');
+
 const pasaMarca = (p) => est.marca === 'todas' || claveMarca(p.marca) === est.marca;
 const pasaTallas = (p) => !est.filtroTallas.size || p.tallas.some((t) => est.filtroTallas.has(tallaUS(t)));
 const pasaPrecio = (p) => !est.filtroPrecios.size
   || RANGOS_PRECIO.some((r) => est.filtroPrecios.has(r.id) && p.precio >= r.min && p.precio <= r.max);
+const pasaGenero = (p) => !est.filtroGenero.size || [...est.filtroGenero].some((g) => generoCalza(p.genero, g));
+const pasaFavorito = (p) => !est.soloFavoritos || est.favoritos.has(p.id);
+function pasaBusqueda(p) {
+  const palabras = sinTildes(est.busqueda).split(/\s+/).filter(Boolean);
+  return palabras.every((x) => p.buscable.includes(x));
+}
+// Lo que no es del panel (marca, búsqueda y favoritos) se aplica siempre.
+const pasaBase = (p) => pasaMarca(p) && pasaBusqueda(p) && pasaFavorito(p);
 
 function productosFiltrados() {
-  return est.productos.filter((p) => pasaMarca(p) && pasaTallas(p) && pasaPrecio(p));
+  return est.productos.filter((p) => pasaBase(p) && pasaTallas(p) && pasaPrecio(p) && pasaGenero(p));
 }
 
 function cantidadFiltrosPanel() {
-  return est.filtroTallas.size + est.filtroPrecios.size;
+  return est.filtroTallas.size + est.filtroPrecios.size + est.filtroGenero.size;
+}
+
+// ¿Hay algo que esté recortando la lista? (para el mensaje cuando no hay resultados)
+const hayFiltros = () => cantidadFiltrosPanel() > 0 || est.marca !== 'todas' || Boolean(est.busqueda) || est.soloFavoritos;
+
+function verTodo() {
+  est.marca = 'todas';
+  est.busqueda = '';
+  est.soloFavoritos = false;
+  $('buscar').value = '';
+  pintarBuscador();
+  pintarContadorFavoritos();
+  limpiarFiltrosPanel();
+  pintarFiltros();
+  actualizarEnlace();
 }
 
 const textoModelos = (n) => (n === 1 ? '1 modelo' : `${n} modelos`);
@@ -433,7 +530,7 @@ const textoModelos = (n) => (n === 1 ? '1 modelo' : `${n} modelos`);
 // new-balance.svg, adidas-originals.png), el recuadro muestra el logo; si no,
 // muestra una foto de una zapatilla de esa marca.
 const logosMarca = new Map(); // clave -> url | null (null = no hay archivo)
-const slugMarca = (clave) => clave.normalize('NFD').replace(/[̀-ͯ]/g, '')
+const slugMarca = (clave) => clave.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 function probarImagen(url) {
@@ -466,6 +563,17 @@ function cargarLogos(marcas) {
   })).then((urls) => { if (urls.some(Boolean)) pintarFiltros(); });
 }
 
+// Elige una marca actualizando los mismos botones (no se rehace la fila), así el
+// siguiente toque nunca cae sobre un botón que acaba de reemplazarse.
+function elegirMarca(valor) {
+  if (est.marca === valor) return;
+  est.marca = valor;
+  for (const b of $('filtros').querySelectorAll('.mf')) b.setAttribute('aria-pressed', b.dataset.valor === valor ? 'true' : 'false');
+  refrescarPanelFiltros();
+  pintarGrilla();
+  actualizarEnlace();
+}
+
 // Marcas en recuadros (como en las tiendas grandes), con el logo o una foto de cada marca.
 function pintarFiltros() {
   const marcas = marcasDelCatalogo();
@@ -476,15 +584,7 @@ function pintarFiltros() {
   }
   cargarLogos(marcas);
   if (est.marca !== 'todas' && !marcas.some((m) => m.clave === est.marca)) est.marca = 'todas';
-  // Al elegir se actualizan los mismos botones (no se rehace la fila), así el
-  // siguiente toque nunca cae sobre un botón que acaba de reemplazarse.
-  const elegir = (valor) => {
-    if (est.marca === valor) return;
-    est.marca = valor;
-    for (const b of caja.querySelectorAll('.mf')) b.setAttribute('aria-pressed', b.dataset.valor === valor ? 'true' : 'false');
-    refrescarPanelFiltros();
-    pintarGrilla();
-  };
+  const elegir = elegirMarca;
   // En celular, si la página todavía se desliza al tocar, el navegador usa ese
   // primer toque solo para frenar y no dispara "click". Un toque corto y sin
   // arrastre cuenta igual como elección.
@@ -542,6 +642,15 @@ function pintarFiltros() {
   }
 }
 
+// Pie de página: un enlace por marca (lleva al catálogo con esa marca elegida).
+function pintarPieMarcas() {
+  const marcas = marcasDelCatalogo();
+  $('pie-marcas').hidden = marcas.length < 2;
+  vaciar($('pie-marcas-lista'), marcas.map((m) => h('a', {
+    href: `#marca=${slugMarca(sinTildes(m.clave))}`, text: m.nombre,
+  })));
+}
+
 /* ---------- Panel lateral de filtros (tallas y precios) ---------- */
 const panelFiltros = $('panel-filtros');
 
@@ -560,6 +669,12 @@ function alternarFiltro(conjunto, valor) {
 
 // Arma los botones (una vez por carga del catálogo); refrescarPanelFiltros los actualiza.
 function pintarPanelFiltros() {
+  vaciar($('panel-generos'), GENEROS.map((g, i) => {
+    const b = h('button', { type: 'button', class: 'pf-talla pf-genero', dataset: { valor: g.id }, onclick: () => alternarFiltro(est.filtroGenero, g.id) },
+      h('b', { text: g.texto }), h('small'));
+    b.style.setProperty('--i', String(i));
+    return b;
+  }));
   const tallas = tallasDelCatalogo();
   for (const us of [...est.filtroTallas]) if (!tallas.includes(us)) est.filtroTallas.delete(us);
   vaciar($('panel-tallas'), tallas.length
@@ -583,8 +698,17 @@ function pintarPanelFiltros() {
 
 function refrescarPanelFiltros() {
   // Cada grupo cuenta con los demás filtros ya aplicados (como en las tiendas grandes).
-  const baseTallas = est.productos.filter((p) => pasaMarca(p) && pasaPrecio(p));
-  const basePrecios = est.productos.filter((p) => pasaMarca(p) && pasaTallas(p));
+  const baseTallas = est.productos.filter((p) => pasaBase(p) && pasaPrecio(p) && pasaGenero(p));
+  const basePrecios = est.productos.filter((p) => pasaBase(p) && pasaTallas(p) && pasaGenero(p));
+  const baseGeneros = est.productos.filter((p) => pasaBase(p) && pasaTallas(p) && pasaPrecio(p));
+  for (const b of $('panel-generos').querySelectorAll('.pf-genero')) {
+    const g = b.dataset.valor;
+    const n = baseGeneros.filter((p) => generoCalza(p.genero, g)).length;
+    const activo = est.filtroGenero.has(g);
+    b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+    b.disabled = !n && !activo;
+    b.querySelector('small').textContent = n ? textoModelos(n) : '–';
+  }
   const porTalla = new Map();
   for (const p of baseTallas) {
     for (const us of new Set(p.tallas.map(tallaUS).filter(Boolean))) porTalla.set(us, (porTalla.get(us) || 0) + 1);
@@ -626,6 +750,7 @@ function refrescarPanelFiltros() {
 function limpiarFiltrosPanel() {
   est.filtroTallas.clear();
   est.filtroPrecios.clear();
+  est.filtroGenero.clear();
   refrescarPanelFiltros();
   pintarGrilla();
 }
@@ -660,62 +785,274 @@ function pintarFiltrosActivos(total) {
     pintarGrilla();
   };
   const chips = [
+    est.busqueda ? { texto: `“${est.busqueda}”`, accion: () => { $('buscar').value = ''; aplicarBusqueda(''); } } : null,
+    est.soloFavoritos ? { texto: 'Mis favoritos', accion: () => alternarSoloFavoritos(false) } : null,
+    ...GENEROS.filter((g) => est.filtroGenero.has(g.id)).map((g) => ({ texto: g.texto, accion: quitar(est.filtroGenero, g.id) })),
     ...[...est.filtroTallas].sort((a, b) => Number(a) - Number(b)).map((us) => ({ texto: `Talla US ${us}`, accion: quitar(est.filtroTallas, us) })),
     ...RANGOS_PRECIO.filter((r) => est.filtroPrecios.has(r.id)).map((r) => ({ texto: r.texto, accion: quitar(est.filtroPrecios, r.id) })),
-  ];
+  ].filter(Boolean);
   vaciar(caja,
     h('p', { class: 'fa-total', text: textoModelos(total) }),
     chips.map((c) => h('button', { type: 'button', class: 'fa-chip', 'aria-label': `Quitar filtro ${c.texto}`, onclick: c.accion },
       c.texto,
       icono('M7 7l10 10M17 7L7 17'))),
-    chips.length > 1 ? h('button', { type: 'button', class: 'fa-limpiar', onclick: limpiarFiltrosPanel, text: 'Limpiar todo' }) : null);
+    chips.length > 1 ? h('button', { type: 'button', class: 'fa-limpiar', onclick: verTodoMenosMarca, text: 'Limpiar todo' }) : null);
 }
 
-function pintarGrilla() {
+// "Limpiar todo" de las etiquetas: deja la marca elegida y quita lo demás.
+function verTodoMenosMarca() {
+  est.busqueda = '';
+  est.soloFavoritos = false;
+  $('buscar').value = '';
+  pintarBuscador();
+  pintarContadorFavoritos();
+  limpiarFiltrosPanel();
+  actualizarEnlace();
+}
+
+function listaOrdenada() {
+  const lista = productosFiltrados();
+  const conTallas = (p) => (p.tallas.length ? 0 : 1); // lo agotado va al final
+  if (est.orden === 'menor') return lista.sort((a, b) => (conTallas(a) - conTallas(b)) || (a.precio - b.precio));
+  if (est.orden === 'mayor') return lista.sort((a, b) => (conTallas(a) - conTallas(b)) || (b.precio - a.precio));
+  if (est.orden === 'nuevos') return lista.sort((a, b) => (conTallas(a) - conTallas(b)) || (b.creado - a.creado) || (a.orden - b.orden));
+  return lista.sort((a, b) => (conTallas(a) - conTallas(b)) || (Number(b.destacado) - Number(a.destacado)) || (a.orden - b.orden));
+}
+
+// Rango de tallas US de un modelo, para la tarjeta: "US 7 – 11"
+function rangoTallas(p) {
+  const nums = [...new Set(p.tallas.map(tallaUS).filter(Boolean).map(Number))].sort((a, b) => a - b);
+  if (!nums.length) return '';
+  return nums.length === 1 ? `Talla US ${nums[0]}` : `Tallas US ${nums[0]} – ${nums[nums.length - 1]}`;
+}
+
+const CORAZON = 'M12 20.3s-7.4-4.5-9.2-9.2C1.7 8 3.5 4.7 6.9 4.7c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.4 0 5.2 3.3 4.1 6.4-1.8 4.7-9.2 9.2-9.2 9.2z';
+
+function pintarBotonFavorito(b, nombre, activo) {
+  b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  b.setAttribute('aria-label', activo ? `Quitar ${nombre} de favoritos` : `Guardar ${nombre} en favoritos`);
+  b.title = activo ? 'Quitar de favoritos' : 'Guardar en favoritos';
+}
+
+function botonFavorito(p, clase) {
+  const b = h('button', {
+    type: 'button',
+    class: `btn-fav ${clase}`,
+    dataset: { fav: p.id },
+    onclick: (e) => { e.preventDefault(); e.stopPropagation(); alternarFavorito(p); },
+  }, icono(CORAZON));
+  pintarBotonFavorito(b, p.nombre, est.favoritos.has(p.id));
+  return b;
+}
+
+function tarjetaProducto(p) {
+  const dos = Boolean(p.imagenes[1]);
+  let aviso = null;
+  if (!p.tallas.length) aviso = p.noDisponible ? 'No disponible' : 'Agotado por ahora';
+  else if (p.tallas.length <= 3) aviso = 'Últimas tallas';
+  const rango = rangoTallas(p);
+  const enlace = h('a', { class: 'tarjeta', href: `#p=${encodeURIComponent(p.id)}` },
+    h('div', { class: `tarjeta-foto${dos ? ' con-dos' : ''}` },
+      aviso ? h('span', { class: `tarjeta-aviso${p.tallas.length ? '' : ' agotado'}`, text: aviso }) : null,
+      foto(p.imagenes[0], 600, '', { class: 'foto-1' }),
+      dos ? foto(p.imagenes[1], 600, '', { class: 'foto-2' }) : null,
+      h('span', { class: 'tarjeta-ver', 'aria-hidden': 'true', text: 'Ver tallas' })),
+    h('div', { class: 'tarjeta-texto' },
+      h('p', { class: 'tarjeta-marca', text: p.marca }),
+      h('h3', { class: 'tarjeta-nombre', text: p.nombre }),
+      h('div', { class: 'precio-bloque' }, partesPrecio(p)),
+      rango ? h('p', { class: 'tarjeta-tallas', text: rango }) : null));
+  return h('div', { class: `tarjeta-marco${p.tallas.length ? '' : ' sin-tallas'}` }, enlace, botonFavorito(p, 'tarjeta-fav'));
+}
+
+function mensajeSinResultados() {
+  if (!est.productos.length) {
+    return ['Muy pronto verás aquí nuestros modelos', 'Estamos preparando el catálogo. Mientras tanto, síguenos en Instagram.'];
+  }
+  if (est.soloFavoritos && !est.favoritos.size) {
+    return ['Aún no guardas modelos', 'Toca el corazón de cualquier modelo y aparecerá aquí. Se guardan en este dispositivo.'];
+  }
+  if (est.busqueda) {
+    return [`No encontramos “${est.busqueda}”`, 'Revisa cómo está escrito o busca por marca, modelo o color (por ejemplo “jordan 1”, “negro” o “9060”).'];
+  }
+  return ['Ningún modelo coincide con tus filtros', 'Prueba con otra talla, otro rango de precio u otra marca.'];
+}
+
+// reiniciar = true vuelve a la primera tanda; false mantiene cuántos se estaban viendo.
+function pintarGrilla(reiniciar = true) {
   const grilla = $('grilla');
-  let lista = productosFiltrados();
-  if (est.orden === 'menor') lista = [...lista].sort((a, b) => a.precio - b.precio);
-  else if (est.orden === 'mayor') lista = [...lista].sort((a, b) => b.precio - a.precio);
-  else lista = [...lista].sort((a, b) => (Number(b.destacado) - Number(a.destacado)) || (a.orden - b.orden));
+  const lista = listaOrdenada();
+  est.lista = lista;
+  if (reiniciar) est.mostrando = PAGINA;
   if (est.cargado) pintarFiltrosActivos(lista.length);
 
   if (!lista.length) {
-    const conFiltros = cantidadFiltrosPanel() > 0 || est.marca !== 'todas';
+    const [titulo, texto] = mensajeSinResultados();
     vaciar(grilla, h('div', { class: 'grilla-vacia' },
-      h('strong', { text: !est.productos.length ? 'Muy pronto verás aquí nuestros modelos' : 'Ningún modelo coincide con tus filtros' }),
-      !est.productos.length ? 'Estamos preparando el catálogo. Mientras tanto, síguenos en Instagram.' : 'Prueba con otra talla, otro rango de precio u otra marca.',
-      conFiltros ? h('div', null, h('button', {
-        type: 'button',
-        class: 'btn btn-negro',
-        onclick: () => { est.marca = 'todas'; limpiarFiltrosPanel(); pintarFiltros(); },
-      }, 'Ver todos los modelos')) : null));
+      h('strong', { text: titulo }),
+      texto,
+      hayFiltros() ? h('div', null, h('button', { type: 'button', class: 'btn btn-negro', onclick: verTodo }, 'Ver todos los modelos')) : null));
+    pintarVerMas();
     return;
   }
 
-  vaciar(grilla, lista.map((p) => {
-    const dos = Boolean(p.imagenes[1]);
-    let aviso = null;
-    if (!p.tallas.length) aviso = p.noDisponible ? 'No disponible' : 'Agotado por ahora';
-    else if (p.tallas.length <= 3) aviso = 'Últimas tallas';
-    const tarjeta = h('a', { class: 'tarjeta', href: `#p=${encodeURIComponent(p.id)}` },
-      h('div', { class: `tarjeta-foto${dos ? ' con-dos' : ''}` },
-        aviso ? h('span', { class: 'tarjeta-aviso', text: aviso }) : null,
-        foto(p.imagenes[0], 600, '', { class: 'foto-1' }),
-        dos ? foto(p.imagenes[1], 600, '', { class: 'foto-2' }) : null,
-        h('span', { class: 'tarjeta-ver', 'aria-hidden': 'true', text: 'Ver tallas' })),
-      h('div', { class: 'tarjeta-texto' },
-        h('p', { class: 'tarjeta-marca', text: p.marca }),
-        h('h3', { class: 'tarjeta-nombre', text: p.nombre }),
-        h('div', { class: 'precio-bloque' }, partesPrecio(p))));
-    return tarjeta;
-  }));
+  vaciar(grilla, lista.slice(0, est.mostrando).map(tarjetaProducto));
   [...grilla.children].forEach((t, i) => revelar(t, i % 4));
+  pintarVerMas();
+}
+
+function verMas() {
+  const desde = est.mostrando;
+  est.mostrando += PAGINA;
+  const nuevas = est.lista.slice(desde, est.mostrando).map(tarjetaProducto);
+  $('grilla').append(...nuevas);
+  nuevas.forEach((t, i) => revelar(t, i % 4));
+  pintarVerMas();
+  // Para teclado y lectores de pantalla: el foco pasa al primer modelo nuevo.
+  const primero = nuevas[0] && nuevas[0].querySelector('a');
+  if (primero) primero.focus({ preventScroll: true });
+}
+
+function pintarVerMas() {
+  const caja = $('ver-mas');
+  const total = est.lista.length;
+  const vistos = Math.min(est.mostrando, total);
+  if (!est.cargado || !total) {
+    caja.hidden = true;
+    return;
+  }
+  caja.hidden = false;
+  $('ver-mas-texto').textContent = vistos < total ? `Viste ${vistos} de ${total} modelos` : `Viste los ${textoModelos(total)}`;
+  $('ver-mas-progreso').style.setProperty('--avance', String(vistos / total));
+  const quedan = total - vistos;
+  $('btn-ver-mas').hidden = quedan <= 0;
+  $('btn-ver-mas').textContent = quedan > PAGINA ? `Ver ${PAGINA} más` : `Ver ${quedan === 1 ? 'el último' : `los ${quedan} que faltan`}`;
+}
+
+/* ---------- Buscador ---------- */
+let esperaBusqueda = null;
+function aplicarBusqueda(texto) {
+  est.busqueda = texto.trim().slice(0, 60);
+  pintarBuscador();
+  refrescarPanelFiltros();
+  pintarGrilla();
+  actualizarEnlace();
+}
+
+function pintarBuscador() {
+  $('buscar-limpiar').hidden = !$('buscar').value;
+}
+
+/* ---------- Favoritos ---------- */
+function cantidadFavoritos() {
+  let n = 0;
+  for (const id of est.favoritos) if (est.porId.has(id)) n += 1;
+  return n;
+}
+
+function pintarContadorFavoritos() {
+  const n = cantidadFavoritos();
+  const b = $('btn-favoritos');
+  $('favoritos-cuenta').textContent = String(n);
+  $('favoritos-cuenta').hidden = !n;
+  b.setAttribute('aria-pressed', est.soloFavoritos ? 'true' : 'false');
+  b.setAttribute('aria-label', n ? `Ver mis favoritos (${n})` : 'Ver mis favoritos');
+}
+
+function alternarSoloFavoritos(valor = !est.soloFavoritos) {
+  est.soloFavoritos = valor;
+  pintarContadorFavoritos();
+  refrescarPanelFiltros();
+  pintarGrilla();
+  actualizarEnlace();
+}
+
+function alternarFavorito(p) {
+  const ahora = !est.favoritos.has(p.id);
+  if (ahora) est.favoritos.add(p.id); else est.favoritos.delete(p.id);
+  guardarFavoritos();
+  for (const b of document.querySelectorAll('[data-fav]')) {
+    if (b.dataset.fav !== p.id) continue;
+    pintarBotonFavorito(b, p.nombre, ahora);
+    b.classList.remove('latido');
+    void b.offsetWidth;
+    if (ahora) b.classList.add('latido');
+  }
+  pintarContadorFavoritos();
+  const c = $('btn-favoritos');
+  c.classList.remove('latido');
+  void c.offsetWidth;
+  c.classList.add('latido');
+  for (const a of document.querySelectorAll('.aviso')) if (/tus favoritos\.$/.test(a.textContent)) a.remove();
+  avisar(ahora ? 'Guardado en tus favoritos.' : 'Quitado de tus favoritos.', 'info', 2200);
+  // Si está viendo solo sus favoritos, la lista se actualiza al momento.
+  if (est.soloFavoritos) {
+    refrescarPanelFiltros();
+    pintarGrilla(false);
+  }
+}
+
+/* ---------- Enlaces directos (?marca=jordan, ?q=dunk, ?favoritos) ---------- */
+function marcaDesdeTexto(texto) {
+  const buscado = slugMarca(sinTildes(texto));
+  if (!buscado) return '';
+  const m = marcasDelCatalogo().find((x) => x.clave === sinTildes(texto) || slugMarca(sinTildes(x.clave)) === buscado);
+  return m ? m.clave : '';
+}
+
+// Lee el enlace con que se abrió la página. Devuelve true si aplicó algo.
+function aplicarEnlaceInicial() {
+  const params = new URLSearchParams(window.location.search);
+  const hashMarca = /^#marca=([^&]+)/.exec(window.location.hash);
+  let aplicado = false;
+  const marca = params.get('marca') || (hashMarca ? decodeURIComponent(hashMarca[1]) : '');
+  if (marca) {
+    const clave = marcaDesdeTexto(marca);
+    if (clave) { est.marca = clave; aplicado = true; }
+  }
+  const q = (params.get('q') || '').trim().slice(0, 60);
+  if (q) {
+    est.busqueda = q;
+    $('buscar').value = q;
+    pintarBuscador();
+    aplicado = true;
+  }
+  if (params.has('favoritos')) {
+    est.soloFavoritos = true;
+    aplicado = true;
+  }
+  if (hashMarca) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  if (aplicado) actualizarEnlace();
+  return aplicado;
+}
+
+// Mantiene la dirección de la página al día (así se puede copiar y compartir lo que se ve).
+function actualizarEnlace() {
+  const params = new URLSearchParams();
+  if (est.marca !== 'todas') params.set('marca', slugMarca(sinTildes(est.marca)));
+  if (est.busqueda) params.set('q', est.busqueda);
+  if (est.soloFavoritos) params.set('favoritos', '');
+  const qs = params.toString().replace(/favoritos=(&|$)/, 'favoritos$1');
+  const url = window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash;
+  if (url !== window.location.pathname + window.location.search + window.location.hash) {
+    window.history.replaceState(null, '', url);
+  }
 }
 
 /* =====================================================================
    Detalle de producto
    ===================================================================== */
 function leerHash() {
+  const marca = /^#marca=([^&]+)$/.exec(window.location.hash);
+  if (marca) {
+    if (!est.cargado) return;
+    let texto = '';
+    try { texto = decodeURIComponent(marca[1]); } catch { texto = ''; }
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    elegirMarca(marcaDesdeTexto(texto) || 'todas');
+    $('catalogo').scrollIntoView({ behavior: reducirMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+    return;
+  }
   const m = /^#p=(.+)$/.exec(window.location.hash);
   if (!m) {
     if (dlgProducto.open) dlgProducto.close();
@@ -740,6 +1077,7 @@ function quitarHashProducto() {
 }
 
 function abrirProducto(p) {
+  const yaAbierto = dlgProducto.open;
   est.actual = p;
   est.talla = null;
   est.foto = 0;
@@ -760,6 +1098,7 @@ function abrirProducto(p) {
           onchange: () => {
             est.talla = t;
             $('prod-talla-error').hidden = true;
+            pintarConsulta(p);
           },
         }),
         h('span', { class: 'talla-caja' },
@@ -770,10 +1109,24 @@ function abrirProducto(p) {
   } else {
     vaciar(cajaTallas, h('p', { class: 'tallas-agotado' },
       p.noDisponible ? 'Este modelo no está disponible por ahora. ' : 'Por ahora no hay tallas disponibles de este modelo. ',
-      h('a', { href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, 'Escríbenos por Instagram'),
+      'Escríbenos por ',
+      h('a', {
+        href: enlaceWhatsApp(`Hola, ¿me avisan cuando vuelvan las ${p.marca} ${p.nombre}? ${urlProducto(p)}`),
+        target: '_blank', rel: 'noopener noreferrer',
+      }, 'WhatsApp'),
+      ' o ',
+      h('a', { href: INSTAGRAM, target: '_blank', rel: 'noopener noreferrer' }, 'Instagram'),
       ' y te avisamos cuando vuelva.'));
     $('btn-ordenar').hidden = true;
   }
+  $('prod-nota').hidden = !p.tallas.length;
+
+  // Guardar, compartir y consultar
+  const fav = $('prod-fav');
+  fav.dataset.fav = p.id;
+  pintarBotonFavorito(fav, p.nombre, est.favoritos.has(p.id));
+  pintarConsulta(p);
+  pintarRelacionados(p);
 
   // Descripción y detalles
   const parrafos = p.descripcion.split(/\n+/).map((x) => x.trim()).filter(Boolean);
@@ -806,6 +1159,99 @@ function abrirProducto(p) {
 
   if (!dlgProducto.open) dlgProducto.showModal();
   dlgProducto.scrollTop = 0;
+  if (yaAbierto) $('prod-nombre').focus({ preventScroll: true });
+}
+
+// Botón "Consultar por WhatsApp": el mensaje lleva el modelo, la talla elegida y el enlace.
+function pintarConsulta(p) {
+  const talla = est.talla ? ` en talla ${est.talla}` : '';
+  $('prod-consultar').href = enlaceWhatsApp(`Hola, tengo una consulta sobre las ${p.marca} ${p.nombre}${talla}. ${urlProducto(p)}`);
+}
+
+async function compartirProducto(p) {
+  const url = urlProducto(p);
+  const datos = { title: `${p.marca} ${p.nombre} | Kicks al Toque`, text: `Mira estas ${p.marca} ${p.nombre} en Kicks al Toque`, url };
+  const enCelular = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  if (enCelular && navigator.share && (!navigator.canShare || navigator.canShare(datos))) {
+    try {
+      await navigator.share(datos);
+      return;
+    } catch (error) {
+      if (error && error.name === 'AbortError') return; // la persona cerró el menú
+    }
+  }
+  const ok = await copiarTexto(url);
+  avisar(ok ? 'Enlace copiado. Pégalo donde quieras compartirlo.' : 'No pudimos copiar el enlace.', ok ? 'ok' : 'error', 3000);
+}
+
+// "También te puede gustar": misma marca primero, luego para quién es y el precio más cercano.
+function relacionadosDe(p, cuantos = 4) {
+  const afinidadGenero = (x) => {
+    if (!p.genero || !x.genero) return 0;
+    if (x.genero === p.genero) return 1;
+    return x.genero === 'unisex' || p.genero === 'unisex' ? 0.5 : 0;
+  };
+  const puntaje = (x) => (claveMarca(x.marca) === claveMarca(p.marca) ? 4 : 0)
+    + afinidadGenero(x)
+    + (x.tallas.length ? 2 : 0);
+  return est.productos
+    .filter((x) => x.id !== p.id)
+    .map((x) => ({ x, n: puntaje(x), d: Math.abs(x.precio - p.precio) }))
+    .sort((a, b) => (b.n - a.n) || (a.d - b.d))
+    .slice(0, cuantos)
+    .map((r) => r.x);
+}
+
+function pintarRelacionados(p) {
+  const lista = relacionadosDe(p);
+  $('prod-relacionados').hidden = !lista.length;
+  vaciar($('prod-relacionados-lista'), lista.map((x) => h('a', {
+    class: 'rel-tarjeta', href: `#p=${encodeURIComponent(x.id)}`,
+  },
+  h('span', { class: 'rel-foto' }, foto(x.imagenes[0], 360, '')),
+  h('span', { class: 'rel-marca', text: x.marca }),
+  h('span', { class: 'rel-nombre', text: x.nombre }),
+  h('span', { class: 'rel-precio', text: soles(x.precio) }))));
+}
+
+// Datos para buscadores (Google): la tienda y sus modelos con precio y disponibilidad.
+function publicarDatosEstructurados() {
+  const viejo = document.getElementById('datos-catalogo');
+  if (viejo) viejo.remove();
+  if (!est.productos.length) return;
+  const tienda = urlTienda();
+  const datos = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Catálogo de Kicks al Toque',
+    numberOfItems: est.productos.length,
+    itemListElement: [...est.productos]
+      .sort((a, b) => (Number(!a.tallas.length) - Number(!b.tallas.length)) || (Number(b.destacado) - Number(a.destacado)) || (a.orden - b.orden))
+      .slice(0, 60).map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'Product',
+        name: `${p.marca} ${p.nombre}`.trim(),
+        brand: p.marca ? { '@type': 'Brand', name: p.marca } : undefined,
+        image: fotoTamano(p.imagenes[0], 1200),
+        url: `${tienda}#p=${encodeURIComponent(p.id)}`,
+        color: p.color || undefined,
+        offers: {
+          '@type': 'Offer',
+          price: String(p.precio),
+          priceCurrency: 'PEN',
+          availability: p.tallas.length ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          url: `${tienda}#p=${encodeURIComponent(p.id)}`,
+        },
+      },
+    })),
+  };
+  const s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.id = 'datos-catalogo';
+  s.textContent = JSON.stringify(datos);
+  document.head.append(s);
 }
 
 function mostrarFoto(i, animar = true) {
@@ -1263,7 +1709,7 @@ function mostrarGracias(p, talla) {
   vaciar($('gracias-texto'), 'Solicitaste ', h('strong', { text: p.nombre }), ` (talla ${talla}).`);
   const nombre = est.perfil && est.perfil.nombre ? est.perfil.nombre.split(' ')[0] : '';
   const mensaje = `Hola${nombre ? `, soy ${nombre}` : ''}. Acabo de solicitar en la web las ${p.marca} ${p.nombre} en talla ${talla}.`;
-  $('btn-gracias-whatsapp').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+  $('btn-gracias-whatsapp').href = enlaceWhatsApp(mensaje);
   quitarHashProducto();
   if (!dlgGracias.open) dlgGracias.showModal();
 }
@@ -1495,12 +1941,71 @@ function conectar() {
     if (observadorRevelar) observadorRevelar.observe(el); else el.classList.add('visible');
   }
   [...document.querySelectorAll('.pasos .revelar')].forEach((el, i) => el.style.setProperty('--i', String(i)));
+  [...document.querySelectorAll('.pregunta')].forEach((el, i) => el.style.setProperty('--i', String(i)));
 
   // Catálogo
   $('orden').addEventListener('change', (e) => {
     est.orden = e.target.value;
     pintarGrilla();
   });
+
+  // Buscador: filtra mientras se escribe (con una pausa corta para no saltar a cada letra)
+  const buscar = $('buscar');
+  const angosta = window.matchMedia('(max-width: 480px)');
+  const ajustarTextoBuscador = () => { buscar.placeholder = angosta.matches ? 'Buscar modelo o color' : 'Busca por modelo, marca o color'; };
+  ajustarTextoBuscador();
+  angosta.addEventListener('change', ajustarTextoBuscador);
+  const buscarYa = (texto) => {
+    clearTimeout(esperaBusqueda);
+    aplicarBusqueda(texto);
+  };
+  buscar.addEventListener('input', () => {
+    pintarBuscador();
+    clearTimeout(esperaBusqueda);
+    esperaBusqueda = setTimeout(() => aplicarBusqueda(buscar.value), 180);
+  });
+  buscar.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && buscar.value) {
+      e.preventDefault();
+      buscar.value = '';
+      buscarYa('');
+    }
+  });
+  $('form-buscar').addEventListener('submit', (e) => {
+    e.preventDefault();
+    buscarYa(buscar.value);
+    // En celular se baja el teclado para ver los resultados.
+    if (window.matchMedia('(hover: none)').matches) buscar.blur();
+  });
+  $('buscar-limpiar').addEventListener('click', () => {
+    buscar.value = '';
+    buscarYa('');
+    buscar.focus();
+  });
+  // Atajo de teclado: "/" lleva al buscador (como en las tiendas grandes)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    const t = e.target;
+    if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    buscar.focus();
+    buscar.select();
+  });
+
+  // Favoritos y "Ver más"
+  $('btn-favoritos').addEventListener('click', () => {
+    alternarSoloFavoritos();
+    const cat = $('catalogo');
+    if (est.soloFavoritos && cat.getBoundingClientRect().top < -200) cat.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('btn-ver-mas').addEventListener('click', verMas);
+
+  // Botón flotante de WhatsApp: aparece al bajar por la página
+  const flotante = $('wa-flotante');
+  const marcarFlotante = () => flotante.classList.toggle('visible', window.scrollY > Math.min(600, window.innerHeight * 0.7));
+  window.addEventListener('scroll', marcarFlotante, { passive: true });
+  marcarFlotante();
   // Panel lateral de filtros
   $('btn-filtros').addEventListener('click', abrirPanelFiltros);
   $('panel-cerrar').addEventListener('click', cerrarPanelFiltros);
@@ -1532,6 +2037,8 @@ function conectar() {
     derecha: () => mostrarFoto(est.foto - 1),
   });
   $('btn-ordenar').addEventListener('click', pulsarOrdenar);
+  $('prod-fav').addEventListener('click', () => { if (est.actual) alternarFavorito(est.actual); });
+  $('prod-compartir').addEventListener('click', () => { if (est.actual) compartirProducto(est.actual); });
 
   // Cuenta
   $('btn-cuenta').addEventListener('click', () => {
