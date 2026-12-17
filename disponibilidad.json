@@ -1,6 +1,6 @@
 {
  "version": 1,
- "actualizado": "2026-12-17T10:33:54.649Z",
+ "actualizado": "2026-12-17T16:56:47.059Z",
  "productos": {
   "air-jordan-4-retro-tour-yellow": {
    "tallas": [
@@ -9,7 +9,7 @@
    "agotado": false,
    "precio": 815.2,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "air-jordan-1-high-og-love-letter": {
    "tallas": [
@@ -18,7 +18,7 @@
    "agotado": false,
    "precio": 819,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "pokemon-megaride-f50-rayquaza": {
    "tallas": [
@@ -27,7 +27,7 @@
    "agotado": false,
    "precio": 599,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "pokemon-zx-8000-mewtwo": {
    "tallas": [
@@ -36,23 +36,23 @@
    "agotado": false,
    "precio": 579,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "air-max-jogo-bonito": {
    "tallas": [
-    "US:9.5"
+    "US:10"
    ],
    "agotado": false,
    "precio": 759,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "badbo-1-0-azul": {
    "tallas": [],
    "agotado": true,
    "precio": 649,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "badbo-1-0-gris": {
    "tallas": [
@@ -61,7 +61,7 @@
    "agotado": false,
    "precio": 629,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "badbo-1-1-blanco": {
    "tallas": [
@@ -70,34 +70,34 @@
    "agotado": false,
    "precio": 649,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "badbo-1-1-marron": {
    "tallas": [
-    "US:11.5"
+    "US:10"
    ],
    "agotado": false,
    "precio": 479,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-zoom-skylon": {
    "tallas": [
-    "US:8"
+    "US:10"
    ],
    "agotado": false,
    "precio": 639,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14": {
    "tallas": [
-    "US:9.5"
+    "US:11"
    ],
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "on-cloudmonster-3": {
    "tallas": [
@@ -106,14 +106,14 @@
    "agotado": false,
    "precio": 749.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "salomon-xt-6-gtx": {
    "tallas": [],
    "agotado": true,
    "precio": 779,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-pw-adistar-jellyfish-rojo": {
    "tallas": [
@@ -122,30 +122,30 @@
    "agotado": false,
    "precio": 1099,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-pw-adistar-jellyfish-negro": {
    "tallas": [
-    "US:11"
+    "US:12"
    ],
    "agotado": false,
    "precio": 1099,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-pw-adistar-jellyfish-gris": {
    "tallas": [],
    "agotado": true,
    "precio": 1099,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-pw-adistar-jellyfish-sta-blanco": {
    "tallas": [],
    "agotado": true,
    "precio": 1099,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-adistar-xlg-2-0-rojo": {
    "tallas": [
@@ -154,14 +154,14 @@
    "agotado": false,
    "precio": 529,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-hyperboost-euphoria-lt": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "pokemon-superstar-charizard": {
    "tallas": [
@@ -170,16 +170,16 @@
    "agotado": false,
    "precio": 549,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "pokemon-superstar-ii-mid-pikachu": {
    "tallas": [
-    "US:8"
+    "US:10.5"
    ],
    "agotado": false,
    "precio": 549,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-megaride-f50-pokemon-negro": {
    "tallas": [
@@ -188,7 +188,7 @@
    "agotado": false,
    "precio": 699,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-bad-bunny-gazelle-indoor": {
    "tallas": [
@@ -197,25 +197,23 @@
    "agotado": false,
    "precio": 549,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "air-jordan-1-low-og-last-dance": {
-   "tallas": [
-    "US:8.5"
-   ],
-   "agotado": false,
+   "tallas": [],
+   "agotado": true,
    "precio": 739,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "air-jordan-1-low-og-laser": {
    "tallas": [
-    "US:8.5"
+    "US:10"
    ],
    "agotado": false,
    "precio": 749,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "air-jordan-8-retro-chrome": {
    "tallas": [
@@ -224,16 +222,16 @@
    "agotado": false,
    "precio": 999,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-liquid-max-triple-black": {
    "tallas": [
-    "US:9.5"
+    "US:7"
    ],
    "agotado": false,
    "precio": 1029,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-9060-gris": {
    "tallas": [
@@ -242,16 +240,16 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-dunk-low-negro": {
    "tallas": [
-    "US:9.5"
+    "US:7"
    ],
    "agotado": false,
    "precio": 599,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-willy-chavarria-megaride-bones": {
    "tallas": [
@@ -260,73 +258,71 @@
    "agotado": false,
    "precio": 849,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-max-95-prm-negro": {
+   "tallas": [
+    "US:7.5"
+   ],
+   "agotado": false,
+   "precio": 849,
+   "oferta": false,
+   "revisado": "2026-12-17T16:56:47.059Z"
+  },
+  "adidas-willy-chavarria-megaride-bones-negro": {
    "tallas": [
     "US:8.5"
    ],
    "agotado": false,
    "precio": 849,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
-  },
-  "adidas-willy-chavarria-megaride-bones-negro": {
-   "tallas": [
-    "US:9"
-   ],
-   "agotado": false,
-   "precio": 849,
-   "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "jordan-air-jordan-5-retro-black-university-blue-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 999,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "jordan-air-jordan-5-retro-og-negro": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "jordan-air-jordan-1-high-og-azul": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "jordan-air-jordan-1-low-v2-rojo": {
-   "tallas": [
-    "US:9.5"
-   ],
-   "agotado": false,
-   "precio": 629,
+   "tallas": [],
+   "agotado": true,
+   "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-max-95-big-bubble-negro": {
    "tallas": [
-    "US:8"
+    "US:7"
    ],
    "agotado": false,
    "precio": 849,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-max-jogo-bonito-negro": {
    "tallas": [
-    "US:8.5"
+    "US:9"
    ],
    "agotado": false,
    "precio": 759,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-zoom-skylon-negro": {
    "tallas": [
@@ -335,39 +331,39 @@
    "agotado": false,
    "precio": 639,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-force-1-07-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 479.2,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-force-1-07-low-marron": {
    "tallas": [],
    "agotado": true,
    "precio": 479.2,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-air-force-1-pearl-mujer-negro": {
    "tallas": [
-    "US:6"
+    "US:8.5"
    ],
    "agotado": false,
    "precio": 599,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-dunk-low-pro-retro-gris": {
    "tallas": [
-    "US:9"
+    "US:9.5"
    ],
    "agotado": false,
    "precio": 449.25,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-dunk-low-pro-retro-verde": {
    "tallas": [
@@ -376,7 +372,7 @@
    "agotado": false,
    "precio": 449.25,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "nike-v2k-run-mujer-blanco": {
    "tallas": [
@@ -385,30 +381,30 @@
    "agotado": false,
    "precio": 599,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-willy-chavarria-megaride-wolf-negro": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-wales-bonner-gazelle-snake-beige": {
    "tallas": [
-    "US:5"
+    "US:6.5"
    ],
    "agotado": false,
    "precio": 829,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-willy-chavarria-megaride-ag-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 779,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-clot-superstar-by-edison-chen-azul": {
    "tallas": [
@@ -417,21 +413,21 @@
    "agotado": false,
    "precio": 749,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-wales-bonner-karintha-og-beige": {
    "tallas": [],
    "agotado": true,
    "precio": 749,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-wales-bonner-karintha-og-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 749,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-clot-sawtooth-mule-by-edison-chen-beige": {
    "tallas": [
@@ -440,14 +436,14 @@
    "agotado": false,
    "precio": 699,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-f50-formotion-sp5der-gris": {
    "tallas": [],
    "agotado": true,
    "precio": 699,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-wetherlam-spzl-verde": {
    "tallas": [
@@ -456,7 +452,7 @@
    "agotado": false,
    "precio": 649,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adizero-evo-sl-atr-beige": {
    "tallas": [
@@ -465,14 +461,14 @@
    "agotado": false,
    "precio": 503.2,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-winterhill-spzl-negro": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adizero-evo-sl-exo-blanco": {
    "tallas": [
@@ -481,16 +477,14 @@
    "agotado": false,
    "precio": 419.3,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-f50-ghost-sprint-celeste": {
-   "tallas": [
-    "US:8"
-   ],
-   "agotado": false,
+   "tallas": [],
+   "agotado": true,
    "precio": 419.3,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-climacool-laced-blanco": {
    "tallas": [
@@ -499,7 +493,7 @@
    "agotado": false,
    "precio": 479.2,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-climacool-laced-verde": {
    "tallas": [
@@ -508,23 +502,23 @@
    "agotado": false,
    "precio": 419.3,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-intimidation-low-marron": {
    "tallas": [
-    "US:8"
+    "US:10.5"
    ],
    "agotado": false,
    "precio": 549,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adistar-xlg-2-0-gris": {
    "tallas": [],
    "agotado": true,
    "precio": 529,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adistar-xlg-negro": {
    "tallas": [
@@ -533,25 +527,25 @@
    "agotado": false,
    "precio": 317.4,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adistar-xlg-2-0-azul": {
    "tallas": [
-    "US:9"
+    "US:7.5"
    ],
    "agotado": false,
    "precio": 529,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adistar-xlg-2-0-negro": {
    "tallas": [
-    "US:9"
+    "US:10"
    ],
    "agotado": false,
    "precio": 529,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-hyperboost-euphoria-lt-negro": {
    "tallas": [
@@ -560,16 +554,16 @@
    "agotado": false,
    "precio": 529,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-hyperboost-euphoria-lt-negro-ii": {
    "tallas": [
-    "US:10"
+    "US:9.5"
    ],
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-albrecht-ii-spzl-multicolor": {
    "tallas": [
@@ -578,14 +572,14 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-adistar-xlg-2-0-negro-ii": {
    "tallas": [],
    "agotado": true,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-clot-samba-espadrille-by-edison-chen-negro": {
    "tallas": [
@@ -594,7 +588,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-clot-samba-espadrille-by-edison-chen-verde": {
    "tallas": [
@@ -603,7 +597,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-clot-samba-espadrille-by-edison-chen-rosado": {
    "tallas": [
@@ -612,16 +606,16 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-hardies-adistar-control-5-burdeos": {
    "tallas": [
-    "US:8"
+    "US:11"
    ],
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-liverpool-spzl-kirkdale-gris": {
    "tallas": [
@@ -630,16 +624,16 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-manchester-united-spzl-sl83-negro": {
    "tallas": [
-    "US:9.5"
+    "US:8"
    ],
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-superstar-lux-marron": {
    "tallas": [
@@ -648,7 +642,7 @@
    "agotado": false,
    "precio": 299.4,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-superstar-lux-negro": {
    "tallas": [
@@ -657,7 +651,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-song-for-the-mute-samba-og-verde": {
    "tallas": [
@@ -666,7 +660,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-song-for-the-mute-samba-og-negro": {
    "tallas": [
@@ -675,7 +669,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-song-for-the-mute-samba-og-marron": {
    "tallas": [
@@ -684,14 +678,14 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-song-for-the-mute-sl-72-pro-celeste": {
    "tallas": [],
    "agotado": true,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "adidas-originals-song-for-the-mute-sl-72-pro-blanco": {
    "tallas": [
@@ -700,7 +694,7 @@
    "agotado": false,
    "precio": 499,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-made-in-uk-991v2-beige": {
    "tallas": [
@@ -709,7 +703,7 @@
    "agotado": false,
    "precio": 1199.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-made-in-uk-991v2-gris": {
    "tallas": [
@@ -718,7 +712,7 @@
    "agotado": false,
    "precio": 1199.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-made-in-uk-991v2-negro": {
    "tallas": [
@@ -727,7 +721,7 @@
    "agotado": false,
    "precio": 1199.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-made-in-usa-990v4-multicolor": {
    "tallas": [
@@ -736,7 +730,7 @@
    "agotado": false,
    "precio": 999.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-made-in-usa-992-rosado": {
    "tallas": [
@@ -745,14 +739,14 @@
    "agotado": false,
    "precio": 999.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-1906l-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-1906l-plateado": {
    "tallas": [
@@ -761,14 +755,14 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-2010-plateado": {
    "tallas": [],
    "agotado": true,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-2010-plateado-ii": {
    "tallas": [
@@ -777,7 +771,7 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-9060-gris-2": {
    "tallas": [
@@ -786,7 +780,7 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-9060-beige": {
    "tallas": [
@@ -795,14 +789,14 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-1906r-gris": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-1906r-gris-ii": {
    "tallas": [
@@ -811,7 +805,7 @@
    "agotado": false,
    "precio": 659.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-1906r-blanco": {
    "tallas": [
@@ -820,14 +814,14 @@
    "agotado": false,
    "precio": 659.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-2000-gris": {
    "tallas": [],
    "agotado": true,
    "precio": null,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-2000-gris-ii": {
    "tallas": [
@@ -836,7 +830,7 @@
    "agotado": false,
    "precio": 659.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-983-negro": {
    "tallas": [
@@ -845,7 +839,7 @@
    "agotado": false,
    "precio": 659.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "new-balance-983-multicolor": {
    "tallas": [
@@ -854,7 +848,7 @@
    "agotado": false,
    "precio": 659.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kinetic-2-0-gris": {
    "tallas": [
@@ -863,7 +857,7 @@
    "agotado": false,
    "precio": 629.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nimbus-10-1-gris": {
    "tallas": [
@@ -872,7 +866,7 @@
    "agotado": false,
    "precio": 587.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nimbus-10-1-gris-ii": {
    "tallas": [
@@ -881,7 +875,7 @@
    "agotado": false,
    "precio": 559.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nimbus-10-1-mujer-blanco": {
    "tallas": [
@@ -890,7 +884,7 @@
    "agotado": false,
    "precio": 559.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14-verde": {
    "tallas": [
@@ -899,7 +893,7 @@
    "agotado": false,
    "precio": 489.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-cumulus-16-gris": {
    "tallas": [
@@ -908,7 +902,7 @@
    "agotado": false,
    "precio": 559.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-cumulus-16-mujer-azul": {
    "tallas": [
@@ -917,7 +911,7 @@
    "agotado": false,
    "precio": 559.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-cumulus-16-mujer-blanco": {
    "tallas": [
@@ -926,7 +920,7 @@
    "agotado": false,
    "precio": 559.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14-negro": {
    "tallas": [
@@ -935,7 +929,7 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14-gris": {
    "tallas": [
@@ -944,7 +938,7 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14-mujer-gris": {
    "tallas": [
@@ -953,7 +947,7 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-kayano-14-mujer-gris-ii": {
    "tallas": [
@@ -962,30 +956,28 @@
    "agotado": false,
    "precio": 699.9,
    "oferta": false,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-gris": {
    "tallas": [],
    "agotado": true,
    "precio": 389.94,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-2055-gris": {
-   "tallas": [
-    "US:10.5"
-   ],
-   "agotado": false,
+   "tallas": [],
+   "agotado": true,
    "precio": 389.94,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-piedmont-mujer-morado": {
    "tallas": [],
    "agotado": true,
    "precio": 389.94,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-mujer-gris": {
    "tallas": [
@@ -994,21 +986,21 @@
    "agotado": false,
    "precio": 454.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-negro": {
    "tallas": [],
    "agotado": true,
    "precio": 584.91,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-gris-ii": {
    "tallas": [],
    "agotado": true,
    "precio": 454.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-nyc-2055-mujer-blanco": {
    "tallas": [
@@ -1017,7 +1009,7 @@
    "agotado": false,
    "precio": 454.93,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-1130-azul": {
    "tallas": [
@@ -1026,14 +1018,14 @@
    "agotado": false,
    "precio": 399.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-1130-mujer-blanco": {
    "tallas": [],
    "agotado": true,
    "precio": 399.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-1130-mujer-verde": {
    "tallas": [
@@ -1042,7 +1034,7 @@
    "agotado": false,
    "precio": 399.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   },
   "asics-gel-1130-mujer-azul": {
    "tallas": [
@@ -1051,7 +1043,7 @@
    "agotado": false,
    "precio": 399.92,
    "oferta": true,
-   "revisado": "2026-12-17T10:33:54.649Z"
+   "revisado": "2026-12-17T16:56:47.059Z"
   }
  }
 }
